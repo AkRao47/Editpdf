@@ -451,7 +451,7 @@
       pointer-events: none;
       box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
     }
-    #qrPanel {
+    #qrPanel, #bgPanel {
       background-color: var(--chrome-bg) !important;
       border-color: var(--chrome-border) !important;
       color: var(--chrome-text);
@@ -1062,6 +1062,11 @@
         <span class="tool-label">Image</span>
       </button>
 
+      <button id="bgToolBtn" class="ribbon-btn" type="button" title="Background Remover & Changer">
+        <i data-lucide="paint-bucket" class="w-4 h-4"></i>
+        <span class="tool-label">BG</span>
+      </button>
+
       <button class="ribbon-btn" data-tool="sign" title="Sign">
         <i data-lucide="pen-tool" class="w-4 h-4"></i>
         <span class="tool-label">Sign</span>
@@ -1173,6 +1178,75 @@
         <div class="py-20 text-center text-slate-400 text-xs">Loading...</div>
       </div>
     </main>
+
+    <!-- Floating PDF Background Remover & Changer Panel -->
+    <div id="bgPanel" class="hidden fixed left-1/2 -translate-x-1/2 top-[96px] sm:top-[104px] z-40 w-[332px] max-w-[calc(100vw-16px)] rounded-2xl border p-3">
+      <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b" style="border-color: var(--chrome-border);">
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="paint-bucket" class="w-4 h-4" style="color: var(--accent-soft-text);"></i>
+          <span class="text-xs font-bold">Page Background</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <label class="inline-flex items-center gap-1 text-[10.5px] font-medium cursor-pointer select-none" style="color: var(--chrome-muted);">
+            <input id="bgApplyAllPages" type="checkbox" checked class="rounded accent-blue-600 cursor-pointer" />
+            <span>All Pages</span>
+          </label>
+          <button id="bgCloseBtn" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center cursor-pointer" style="color: var(--chrome-muted);" title="Close">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Background Remover & Restore -->
+      <div class="flex items-center gap-1.5 mb-2.5">
+        <button id="bgRemoveBtn" type="button" class="flex-1 h-8 px-2.5 rounded-xl text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer" style="background: var(--save-grad);">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Remove Background</span>
+        </button>
+        <button id="bgRestoreBtn" type="button" class="h-8 px-2.5 rounded-xl border text-[11px] font-medium inline-flex items-center justify-center gap-1 transition cursor-pointer" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Original</span>
+        </button>
+      </div>
+
+      <!-- Removal Strength Slider & Image Watermark Stripper -->
+      <div class="mb-2.5 px-0.5 flex flex-col gap-2">
+        <div>
+          <div class="flex items-center justify-between text-[10.5px] mb-1" style="color: var(--chrome-muted);">
+            <span>Clean Strength</span>
+            <span id="bgStrengthVal" class="font-semibold">Medium</span>
+          </div>
+          <input id="bgStrengthRange" type="range" min="25" max="145" value="72" class="w-full h-1.5 rounded-lg cursor-pointer accent-blue-600" />
+        </div>
+        <label class="inline-flex items-center gap-1.5 text-[11px] font-medium cursor-pointer select-none" style="color: var(--chrome-text);">
+          <input id="bgStripImgWatermarks" type="checkbox" checked class="rounded accent-blue-600 cursor-pointer" />
+          <span>Remove image &amp; logo watermarks behind text</span>
+        </label>
+      </div>
+
+      <!-- 2. Background Changer (Colors & Custom Image) -->
+      <div class="pt-2 border-t" style="border-color: var(--chrome-border);">
+        <div class="text-[10.5px] font-semibold mb-1.5" style="color: var(--chrome-muted);">Change Background Color</div>
+        <div class="flex items-center gap-1.5 flex-wrap mb-2.5">
+          <button type="button" class="bg-swatch w-7 h-7 rounded-full border-2 border-slate-300 shadow-sm cursor-pointer transition hover:scale-110" data-bg-color="#ffffff" style="background:#ffffff;" title="Pure White"></button>
+          <button type="button" class="bg-swatch w-7 h-7 rounded-full border-2 border-amber-200 shadow-sm cursor-pointer transition hover:scale-110" data-bg-color="#fdf8ee" style="background:#fdf8ee;" title="Warm Cream"></button>
+          <button type="button" class="bg-swatch w-7 h-7 rounded-full border-2 border-sky-200 shadow-sm cursor-pointer transition hover:scale-110" data-bg-color="#eef6ff" style="background:#eef6ff;" title="Soft Sky"></button>
+          <button type="button" class="bg-swatch w-7 h-7 rounded-full border-2 border-emerald-200 shadow-sm cursor-pointer transition hover:scale-110" data-bg-color="#eefaf3" style="background:#eefaf3;" title="Mint Paper"></button>
+          <button type="button" class="bg-swatch w-7 h-7 rounded-full border-2 border-violet-200 shadow-sm cursor-pointer transition hover:scale-110" data-bg-color="#f5f0ff" style="background:#f5f0ff;" title="Soft Lavender"></button>
+          <button type="button" class="bg-swatch w-7 h-7 rounded-full border-2 border-rose-200 shadow-sm cursor-pointer transition hover:scale-110" data-bg-color="#fff0f5" style="background:#fff0f5;" title="Soft Rose"></button>
+          <button type="button" class="bg-swatch w-7 h-7 rounded-full border-2 border-amber-300 shadow-sm cursor-pointer transition hover:scale-110" data-bg-color="#fef3c7" style="background:#fef3c7;" title="Parchment"></button>
+          <label class="w-7 h-7 rounded-full border-2 border-dashed flex items-center justify-center cursor-pointer overflow-hidden" style="border-color: var(--chrome-muted);" title="Custom color">
+            <input id="bgCustomColorInput" type="color" value="#eef6ff" class="w-9 h-9 border-0 cursor-pointer bg-transparent" />
+          </label>
+        </div>
+
+        <button id="bgUploadImgBtn" type="button" class="w-full h-8 px-2.5 rounded-xl border text-[11px] font-medium inline-flex items-center justify-center gap-1.5 transition cursor-pointer" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);">
+          <i data-lucide="image" class="w-3.5 h-3.5"></i>
+          <span>Set Custom Background Image</span>
+        </button>
+        <input id="bgImgFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+      </div>
+    </div>
 
     <!-- Floating QR Code Manager Panel (Remove Specific, Remove All, Edit Content) -->
     <div id="qrPanel" class="hidden fixed left-1/2 -translate-x-1/2 top-[96px] sm:top-[104px] z-40 w-[332px] max-w-[calc(100vw-16px)] rounded-2xl border p-3">
@@ -1381,6 +1455,9 @@
         <label class="ft-btn !px-1.5 gap-1 cursor-pointer" title="Text color">
           <input id="fmtColor" type="color" value="#111827" class="w-4 h-4 rounded border-0 bg-transparent cursor-pointer" />
         </label>
+        <button id="singleClickModeBtn" type="button" class="ft-btn active" title="Single-tap edit mode (turn off for double-tap only)">
+          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
+        </button>
       </div>
 
       <div class="flex items-center gap-1 ml-auto">
@@ -1489,6 +1566,9 @@
         selectedQrId: null,
         deletedPdfImages: {},
         lastRemovedPic: null,
+        pageBgSettings: {},
+        bgPanelOpen: false,
+        singleClickMode: (() => { try { return localStorage.getItem('pdf_editor_single_click_mode') !== '0'; } catch { return true; } })(),
         pdfPicMode: false,
         qrManualMode: false,
         edits: {},
@@ -1667,8 +1747,9 @@
       }
       if (menuRemovePdfImgsBtn) {
         menuRemovePdfImgsBtn.addEventListener('click', () => {
-          closeDropdowns();
-          state.pdfPicMode = !state.pdfPicMode;
+          const nextPicMode = !state.pdfPicMode;
+          dismissEditorPopups({ keepPdfPics: true });
+          state.pdfPicMode = nextPicMode;
           if (imageMenuBtn) imageMenuBtn.classList.toggle('active', state.pdfPicMode);
           const totalPics = state.pages.reduce((acc, pg) => acc + (pg.pdfImages ? pg.pdfImages.length : 0), 0);
           rerenderAllOverlays();
@@ -2107,6 +2188,8 @@
         state.qrCodes = [];
         state.selectedQrId = null;
         state.deletedPdfImages = {};
+        state.lastRemovedPic = null;
+        state.pageBgSettings = {};
         state.pdfPicMode = false;
         state.qrManualMode = false;
         state.history = [];
@@ -2288,7 +2371,13 @@
 
             const textContent = await pdfPage.getTextContent();
             const spans = groupTextItems(textContent.items, textContent.styles || {}, pdfPage, p, canvas, bgCanvas, unscaledVp.height, state.scale, dpr);
-            const pageObj = { pageNum: p, widthPt: unscaledVp.width, heightPt: unscaledVp.height, canvas, bgCanvas, dpr, overlayEl, spans, pdfImages: detectedPdfImages, isBlank: false };
+            const origCanvas = document.createElement('canvas');
+            origCanvas.width = canvas.width; origCanvas.height = canvas.height;
+            origCanvas.getContext('2d').drawImage(canvas, 0, 0);
+            const pageObj = { pageNum: p, widthPt: unscaledVp.width, heightPt: unscaledVp.height, canvas, origCanvas, bgCanvas, dpr, overlayEl, spans, pdfImages: detectedPdfImages, isBlank: false };
+            if (state.pageBgSettings[p] && state.pageBgSettings[p].mode !== 'original') {
+              applyPageBackgroundVisual(pageObj, state.pageBgSettings[p]);
+            }
             state.pages.push(pageObj);
             attachPageInteractions(pageObj);
             renderPageOverlays(pageObj);
@@ -2318,7 +2407,13 @@
         wrapper.appendChild(canvas); wrapper.appendChild(overlayEl);
         el.pagesContainer.appendChild(wrapper);
 
-        const pageObj = { pageNum, widthPt, heightPt, canvas, bgCanvas: canvas, dpr, overlayEl, spans: [], pdfImages: [], isBlank: true };
+        const origCanvas = document.createElement('canvas');
+        origCanvas.width = canvas.width; origCanvas.height = canvas.height;
+        origCanvas.getContext('2d').drawImage(canvas, 0, 0);
+        const pageObj = { pageNum, widthPt, heightPt, canvas, origCanvas, bgCanvas: canvas, dpr, overlayEl, spans: [], pdfImages: [], isBlank: true };
+        if (state.pageBgSettings[pageNum] && state.pageBgSettings[pageNum].mode !== 'original') {
+          applyPageBackgroundVisual(pageObj, state.pageBgSettings[pageNum]);
+        }
         state.pages.push(pageObj);
         attachPageInteractions(pageObj);
         renderPageOverlays(pageObj);
@@ -2697,6 +2792,7 @@
             }
 
             ev.stopPropagation();
+            if (!state.singleClickMode && !isDoubleTap(`span:${span.id}`)) return;
             state.selected = { kind: 'span', id: span.id };
             state.editingTextId = null;
             rerenderAllOverlays();
@@ -2833,6 +2929,7 @@
               if (isSelected) {
                 startSmoothDrag(ev, pageObj, 'overlay', item.id, box);
               } else {
+                if (item.type === 'text' && !state.singleClickMode && !isDoubleTap(`ov:${item.id}`)) return;
                 state.selected = { kind: 'overlay', id: item.id };
                 state.editingTextId = null;
                 rerenderAllOverlays();
@@ -3172,6 +3269,8 @@
           el.fmtBold.classList.toggle('active', Boolean(obj.bold));
           el.fmtItalic.classList.toggle('active', Boolean(obj.italic));
           if (el.fmtUnderline) el.fmtUnderline.classList.toggle('active', Boolean(obj.underline));
+          const scBtn = document.getElementById('singleClickModeBtn');
+          if (scBtn) scBtn.classList.toggle('active', Boolean(state.singleClickMode));
           el.fmtColor.value = obj.color || '#111827';
         } else if (isLink) {
           el.fmtLinkUrl.value = obj.url || 'https://example.com';
@@ -3379,6 +3478,11 @@
           state.qrPanelOpen = false;
           const qp = document.getElementById('qrPanel');
           if (qp) qp.classList.add('hidden');
+        }
+        if (state.bgPanelOpen) {
+          state.bgPanelOpen = false;
+          const bp = document.getElementById('bgPanel');
+          if (bp) bp.classList.add('hidden');
         }
         if (state.selected && state.selected.kind === 'overlay') {
           state.selected = null;
@@ -3967,6 +4071,17 @@
               Courier_R_I: await pdfDoc.embedFont(StandardFonts.CourierOblique),
               Courier_B_I: await pdfDoc.embedFont(StandardFonts.CourierBoldOblique),
             };
+            // Apply removed/changed page backgrounds cleanly as page base
+            for (const pgObj of state.pages) {
+              const bgCfg = state.pageBgSettings && state.pageBgSettings[pgObj.pageNum];
+              if (bgCfg && bgCfg.mode !== 'original') {
+                const page = pdfPages[pgObj.pageNum - 1];
+                if (!page) continue;
+                const bgPngBytes = await fetch(pgObj.canvas.toDataURL('image/png')).then((r) => r.arrayBuffer());
+                const bgPng = await pdfDoc.embedPng(bgPngBytes);
+                page.drawImage(bgPng, { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() });
+              }
+            }
             for (const edit of Object.values(state.edits)) {
               const page = pdfPages[edit.pageNum - 1];
               if (!page) continue;
@@ -4171,10 +4286,48 @@
       const homeBackBtn = document.getElementById('homeBackBtn');
       const homeThemeBtn = document.getElementById('homeThemeBtn');
 
+      function dismissEditorPopups(opts = {}) {
+        const { keepBg = false, keepQr = false, keepPdfPics = false } = opts;
+        closeDropdowns();
+        if (themePopover) themePopover.classList.add('hidden');
+        state.selected = null;
+        state.editingTextId = null;
+        setKeyboardMode(false);
+        el.floatingToolbar.classList.add('hidden');
+        if (!keepBg && state.bgPanelOpen) {
+          state.bgPanelOpen = false;
+          if (bgPanel) bgPanel.classList.add('hidden');
+          if (bgToolBtn) bgToolBtn.classList.remove('active');
+        }
+        if (!keepQr && state.qrPanelOpen) {
+          state.qrPanelOpen = false;
+          state.qrManualMode = false;
+          if (qrPanel) qrPanel.classList.add('hidden');
+          if (qrToolBtn) qrToolBtn.classList.remove('active');
+        }
+        if (!keepPdfPics && state.pdfPicMode) {
+          state.pdfPicMode = false;
+          if (imageMenuBtn) imageMenuBtn.classList.remove('active');
+        }
+        rerenderAllOverlays();
+      }
+
+      const singleClickModeBtn = document.getElementById('singleClickModeBtn');
+      if (singleClickModeBtn) {
+        singleClickModeBtn.classList.toggle('active', Boolean(state.singleClickMode));
+        singleClickModeBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          state.singleClickMode = !state.singleClickMode;
+          singleClickModeBtn.classList.toggle('active', Boolean(state.singleClickMode));
+          try { localStorage.setItem('pdf_editor_single_click_mode', state.singleClickMode ? '1' : '0'); } catch {}
+          showToast(state.singleClickMode ? 'Single-tap edit mode ON' : 'Double-tap edit mode ON');
+        });
+      }
+
       function showHomeView(visible) {
         if (!homeView) return;
+        if (visible) dismissEditorPopups();
         homeView.classList.toggle('hidden', !visible);
-        if (visible && themePopover) themePopover.classList.add('hidden');
       }
 
       async function startBlankDocument() {
@@ -4248,6 +4401,284 @@
         homeThemeBtn.addEventListener('click', (ev) => {
           ev.stopPropagation();
           themePopover.classList.toggle('hidden');
+        });
+      }
+
+      // === PDF Page Background Remover & Changer Engine ===
+      const bgToolBtn = document.getElementById('bgToolBtn');
+      const bgPanel = document.getElementById('bgPanel');
+      const bgCloseBtn = document.getElementById('bgCloseBtn');
+      const bgRemoveBtn = document.getElementById('bgRemoveBtn');
+      const bgRestoreBtn = document.getElementById('bgRestoreBtn');
+      const bgApplyAllPages = document.getElementById('bgApplyAllPages');
+      const bgStrengthRange = document.getElementById('bgStrengthRange');
+      const bgStrengthVal = document.getElementById('bgStrengthVal');
+      const bgCustomColorInput = document.getElementById('bgCustomColorInput');
+      const bgUploadImgBtn = document.getElementById('bgUploadImgBtn');
+      const bgImgFileInput = document.getElementById('bgImgFileInput');
+
+      function detectDominantPageBgRgb(origCanvas) {
+        try {
+          const w = origCanvas.width, h = origCanvas.height;
+          const ctx = origCanvas.getContext('2d', { willReadFrequently: true });
+          const pts = [
+            [4, 4], [w - 5, 4], [4, h - 5], [w - 5, h - 5],
+            [Math.floor(w / 2), 4], [Math.floor(w / 2), h - 5],
+            [4, Math.floor(h / 2)], [w - 5, Math.floor(h / 2)],
+          ];
+          const samples = [];
+          for (const [x, y] of pts) {
+            const d = ctx.getImageData(Math.max(0, Math.min(w - 1, x)), Math.max(0, Math.min(h - 1, y)), 1, 1).data;
+            samples.push([d[0], d[1], d[2]]);
+          }
+          const rs = samples.map((s) => s[0]).sort((a, b) => a - b);
+          const gs = samples.map((s) => s[1]).sort((a, b) => a - b);
+          const bs = samples.map((s) => s[2]).sort((a, b) => a - b);
+          const mid = Math.floor(samples.length / 2);
+          return [rs[mid], gs[mid], bs[mid]];
+        } catch {
+          return [255, 255, 255];
+        }
+      }
+
+      function hexToRgbTuple(hex) {
+        const clean = (hex || '#ffffff').replace('#', '');
+        return [
+          parseInt(clean.slice(0, 2), 16) || 255,
+          parseInt(clean.slice(2, 4), 16) || 255,
+          parseInt(clean.slice(4, 6), 16) || 255,
+        ];
+      }
+
+      const bgStripImgWatermarks = document.getElementById('bgStripImgWatermarks');
+
+      async function getWatermarkStrippedCanvas(pageObj) {
+        if (pageObj.noWatermarkCanvas && pageObj.noWatermarkCanvas.width === pageObj.origCanvas.width && pageObj.noWatermarkCanvas.height === pageObj.origCanvas.height) {
+          return pageObj.noWatermarkCanvas;
+        }
+        if (!state.pdfDoc || pageObj.isBlank) return pageObj.origCanvas;
+        try {
+          const pdfPage = await state.pdfDoc.getPage(pageObj.pageNum);
+          const viewport = pdfPage.getViewport({ scale: state.scale });
+          const dpr = pageObj.dpr || 1;
+          const cleanCanvas = document.createElement('canvas');
+          cleanCanvas.width = pageObj.origCanvas.width;
+          cleanCanvas.height = pageObj.origCanvas.height;
+          const ctx = cleanCanvas.getContext('2d', { willReadFrequently: true });
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const spans = pageObj.spans || [];
+          const origDrawImage = ctx.drawImage.bind(ctx);
+          ctx.drawImage = function(img, ...args) {
+            try {
+              // 1. Skip semi-transparent watermark images (globalAlpha < 0.96)
+              if (ctx.globalAlpha < 0.96) return;
+              // 2. Compute drawn image bbox in PDF points
+              let dx = 0, dy = 0, dw = (img && (img.width || img.naturalWidth)) || 0, dh = (img && (img.height || img.naturalHeight)) || 0;
+              if (args.length === 2) { [dx, dy] = args; }
+              else if (args.length === 4) { [dx, dy, dw, dh] = args; }
+              else if (args.length === 8) { [, , , , dx, dy, dw, dh] = args; }
+              const m = ctx.getTransform();
+              const pts = [[dx, dy], [dx + dw, dy], [dx, dy + dh], [dx + dw, dy + dh]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+              const xs = pts.map((pt) => pt[0]), ys = pts.map((pt) => pt[1]);
+              const xPt = Math.min(...xs) / (state.scale * dpr);
+              const x2Pt = Math.max(...xs) / (state.scale * dpr);
+              const yTopPt = Math.min(...ys) / (state.scale * dpr);
+              const yBotPt = Math.max(...ys) / (state.scale * dpr);
+              const wPt = x2Pt - xPt, hPt = yBotPt - yTopPt;
+              // Do not strip full-page scanned PDFs (no text spans)
+              if (spans.length > 0 && wPt > 20 && hPt > 20) {
+                // Skip any image watermark that sits behind text spans!
+                let overlapCount = 0;
+                for (const sp of spans) {
+                  const spTop = pageObj.heightPt - sp.y - sp.height;
+                  const spBot = pageObj.heightPt - sp.y;
+                  if (sp.x < x2Pt && (sp.x + sp.width) > xPt && spTop < yBotPt && spBot > yTopPt) {
+                    overlapCount++;
+                    if (overlapCount >= 1) return;
+                  }
+                }
+              }
+            } catch {}
+            return origDrawImage(img, ...args);
+          };
+
+          await pdfPage.render({ canvasContext: ctx, viewport }).promise;
+          ctx.drawImage = origDrawImage;
+          pageObj.noWatermarkCanvas = cleanCanvas;
+          return cleanCanvas;
+        } catch {
+          return pageObj.origCanvas;
+        }
+      }
+
+      async function applyPageBackgroundVisual(pageObj, cfg) {
+        if (!pageObj || !pageObj.canvas || !pageObj.origCanvas) return;
+        const w = pageObj.origCanvas.width, h = pageObj.origCanvas.height;
+        const ctx = pageObj.canvas.getContext('2d', { willReadFrequently: true });
+        if (!cfg || cfg.mode === 'original') {
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(pageObj.origCanvas, 0, 0);
+          return;
+        }
+        const sourceCanvas = cfg.stripImgWatermarks ? await getWatermarkStrippedCanvas(pageObj) : pageObj.origCanvas;
+        const tol = Number(cfg.strength || 72);
+        const origData = sourceCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
+        const d = origData.data;
+        const [bgR, bgG, bgB] = detectDominantPageBgRgb(sourceCanvas);
+
+        const computeBgBlend = (r, g, b) => {
+          const distToBg = Math.max(Math.abs(r - bgR), Math.abs(g - bgG), Math.abs(b - bgB));
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const minC = Math.min(r, g, b);
+          const maxC = Math.max(r, g, b);
+          const sat = maxC - minC;
+          const softBand = Math.max(24, tol * 0.65);
+          const lumThresh = 255 - tol * 0.78;
+          // Also catch faded/pastel/gray image watermarks (high minimum channel or light gray wash)
+          const isPastelWatermark = minC > (235 - tol * 0.68) && (sat < 55 || lum > (245 - tol * 0.65));
+          const isLightWatermark = lum > lumThresh || isPastelWatermark;
+          if (distToBg > tol && !isLightWatermark) return 0;
+          const tBg = distToBg <= tol * 0.55 ? 1 : Math.max(0, 1 - (distToBg - tol * 0.55) / softBand);
+          const tLum = lum > lumThresh ? Math.min(1, (lum - lumThresh) / Math.max(12, tol * 0.30)) : 0;
+          const tPastel = isPastelWatermark ? Math.min(1, (minC - (235 - tol * 0.68)) / 24) : 0;
+          return Math.max(tBg, tLum, tPastel);
+        };
+
+        if (cfg.mode === 'remove' || cfg.mode === 'color') {
+          const [tr, tg, tb] = cfg.mode === 'color' ? hexToRgbTuple(cfg.color) : [255, 255, 255];
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            const blend = computeBgBlend(r, g, b);
+            if (blend > 0) {
+              d[i] = Math.round(r + (tr - r) * blend);
+              d[i + 1] = Math.round(g + (tg - g) * blend);
+              d[i + 2] = Math.round(b + (tb - b) * blend);
+              d[i + 3] = 255;
+            }
+          }
+          ctx.putImageData(origData, 0, 0);
+          return;
+        }
+
+        if (cfg.mode === 'image' && cfg.imageDataUrl) {
+          const bgImg = new Image();
+          bgImg.onload = () => {
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(bgImg, 0, 0, w, h);
+            const bgImgData = ctx.getImageData(0, 0, w, h);
+            const bd = bgImgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              const blend = computeBgBlend(r, g, b);
+              if (blend > 0) {
+                d[i] = Math.round(r + (bd[i] - r) * blend);
+                d[i + 1] = Math.round(g + (bd[i + 1] - g) * blend);
+                d[i + 2] = Math.round(b + (bd[i + 2] - b) * blend);
+                d[i + 3] = 255;
+              }
+            }
+            ctx.putImageData(origData, 0, 0);
+            renderThumbnails();
+          };
+          bgImg.src = cfg.imageDataUrl;
+        }
+      }
+
+      async function applyBackgroundConfig(cfg) {
+        const stripImgWatermarks = !bgStripImgWatermarks || bgStripImgWatermarks.checked;
+        const fullCfg = cfg.mode === 'original' ? cfg : { ...cfg, stripImgWatermarks };
+        const applyAll = !bgApplyAllPages || bgApplyAllPages.checked;
+        const targets = applyAll ? state.pages : [getCurrentVisiblePage() || state.pages[0]].filter(Boolean);
+        for (const pg of targets) {
+          if (fullCfg.mode === 'original') {
+            delete state.pageBgSettings[pg.pageNum];
+          } else {
+            state.pageBgSettings[pg.pageNum] = { ...fullCfg };
+          }
+          await applyPageBackgroundVisual(pg, fullCfg);
+        }
+        if (fullCfg.mode !== 'image') renderThumbnails();
+      }
+      if (bgStripImgWatermarks) {
+        bgStripImgWatermarks.addEventListener('change', () => {
+          const curPg = getCurrentVisiblePage() || state.pages[0];
+          const curCfg = curPg && state.pageBgSettings[curPg.pageNum];
+          if (curCfg && curCfg.mode !== 'original') {
+            applyBackgroundConfig({ ...curCfg, stripImgWatermarks: bgStripImgWatermarks.checked });
+          }
+        });
+      }
+
+      if (bgToolBtn && bgPanel) {
+        bgToolBtn.addEventListener('click', () => {
+          const nextOpen = !state.bgPanelOpen;
+          dismissEditorPopups({ keepBg: true });
+          state.bgPanelOpen = nextOpen;
+          bgPanel.classList.toggle('hidden', !state.bgPanelOpen);
+          bgToolBtn.classList.toggle('active', state.bgPanelOpen);
+        });
+      }
+      if (bgCloseBtn && bgPanel) {
+        bgCloseBtn.addEventListener('click', () => {
+          state.bgPanelOpen = false;
+          bgPanel.classList.add('hidden');
+          if (bgToolBtn) bgToolBtn.classList.remove('active');
+        });
+      }
+      if (bgStrengthRange) {
+        bgStrengthRange.addEventListener('input', () => {
+          const v = Number(bgStrengthRange.value);
+          if (bgStrengthVal) bgStrengthVal.textContent = v < 52 ? 'Light' : v > 95 ? 'Strong' : 'Medium';
+          // Live update if any page already has a background edit active
+          const curPg = getCurrentVisiblePage() || state.pages[0];
+          const curCfg = curPg && state.pageBgSettings[curPg.pageNum];
+          if (curCfg && curCfg.mode !== 'original') {
+            applyBackgroundConfig({ ...curCfg, strength: v });
+          }
+        });
+      }
+      if (bgRemoveBtn) {
+        bgRemoveBtn.addEventListener('click', () => {
+          const strength = bgStrengthRange ? Number(bgStrengthRange.value) : 62;
+          applyBackgroundConfig({ mode: 'remove', color: '#ffffff', strength });
+          showToast('Background removed');
+        });
+      }
+      if (bgRestoreBtn) {
+        bgRestoreBtn.addEventListener('click', () => {
+          applyBackgroundConfig({ mode: 'original' });
+          showToast('Original background restored');
+        });
+      }
+      document.querySelectorAll('.bg-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const color = btn.dataset.bgColor;
+          const strength = bgStrengthRange ? Number(bgStrengthRange.value) : 62;
+          if (bgCustomColorInput) bgCustomColorInput.value = color;
+          applyBackgroundConfig({ mode: 'color', color, strength });
+          showToast('Background color updated');
+        });
+      });
+      if (bgCustomColorInput) {
+        bgCustomColorInput.addEventListener('input', () => {
+          const strength = bgStrengthRange ? Number(bgStrengthRange.value) : 62;
+          applyBackgroundConfig({ mode: 'color', color: bgCustomColorInput.value, strength });
+        });
+      }
+      if (bgUploadImgBtn && bgImgFileInput) {
+        bgUploadImgBtn.addEventListener('click', () => bgImgFileInput.click());
+        bgImgFileInput.addEventListener('change', (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          ev.target.value = '';
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const strength = bgStrengthRange ? Number(bgStrengthRange.value) : 62;
+            applyBackgroundConfig({ mode: 'image', imageDataUrl: reader.result, strength });
+            showToast('Custom background image applied');
+          };
+          reader.readAsDataURL(file);
         });
       }
 
@@ -4593,8 +5024,9 @@
 
       if (qrToolBtn && qrPanel) {
         qrToolBtn.addEventListener('click', async () => {
-          closeDropdowns();
-          state.qrPanelOpen = !state.qrPanelOpen;
+          const nextOpen = !state.qrPanelOpen;
+          dismissEditorPopups({ keepQr: true });
+          state.qrPanelOpen = nextOpen;
           qrPanel.classList.toggle('hidden', !state.qrPanelOpen);
           qrToolBtn.classList.toggle('active', state.qrPanelOpen);
           if (state.qrPanelOpen) {
