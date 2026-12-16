@@ -556,13 +556,26 @@
 
   <!-- Workspace Body -->
   <div class="flex-1 flex min-h-0 relative">
-    <!-- Collapsible Page Thumbnails Sidebar -->
-    <aside id="thumbSidebar" class="w-40 bg-white/95 border-r border-slate-200/80 p-3 overflow-y-auto shrink-0 hidden md:flex flex-col gap-3 z-20">
-      <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+    <!-- Collapsible Page Thumbnails Sidebar (Mobile Drawer + Desktop Panel with Import PDF & Add Blank Page) -->
+    <aside id="thumbSidebar" class="w-44 bg-white/98 backdrop-blur border-r border-slate-200/80 p-3 shrink-0 hidden md:flex flex-col gap-2.5 z-30 absolute md:relative inset-y-0 left-0 shadow-2xl md:shadow-none">
+      <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400 uppercase tracking-wider shrink-0">
         <span>Pages</span>
         <span id="sidebarPageCount" class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">1</span>
       </div>
-      <div id="thumbsList" class="flex flex-col gap-2.5"></div>
+
+      <div class="flex flex-col gap-1.5 shrink-0 pb-2 border-b border-slate-200/70">
+        <button id="sidebarImportPdfBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11.5px] font-medium shadow-sm transition cursor-pointer">
+          <i data-lucide="file-plus" class="w-3.5 h-3.5"></i>
+          <span>Import PDF</span>
+        </button>
+        <button id="sidebarAddPageBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 h-8 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11.5px] font-medium transition cursor-pointer">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Empty Page</span>
+        </button>
+        <input id="mergePdfFileInput" type="file" accept="application/pdf" class="hidden" />
+      </div>
+
+      <div id="thumbsList" class="flex-1 overflow-y-auto flex flex-col gap-2.5 pr-0.5"></div>
     </aside>
 
     <!-- Main Scrollable PDF Canvas -->
@@ -596,11 +609,10 @@
 
   <!-- Sleek Minimal Floating Contextual Popover (Opens ONLY on Double-Tap!) -->
   <div id="floatingToolbar" class="hidden">
-    <!-- Row 1: Edit + Font Family + Font Size + Done -->
+    <!-- Row 1: Safe 2-Tap Delete (far left) + Font + Size + Done -->
     <div class="ft-row">
-      <button id="fmtKeyboardBtn" type="button" class="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11.5px] font-medium shadow-sm transition shrink-0" title="Edit text">
-        <i data-lucide="pencil" class="w-3 h-3"></i>
-        <span>Edit</span>
+      <button id="fmtDeleteBtn" type="button" class="ft-btn text-rose-600 hover:bg-rose-50 hover:border-rose-200" title="Tap twice to delete">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
       </button>
 
       <div id="textFormatControls" class="flex items-center gap-1 flex-nowrap min-w-0 flex-1">
@@ -636,7 +648,7 @@
       </button>
     </div>
 
-    <!-- Row 2: Style (B / I / U / Color) + Revert + Delete -->
+    <!-- Row 2: Style (B / I / U / Color) on left + Isolated Edit button on bottom-right (zero destructive buttons nearby!) -->
     <div id="ftRow2" class="ft-row">
       <div id="textStyleRow" class="flex items-center gap-1">
         <button id="fmtBold" type="button" class="ft-btn font-bold" title="Bold">B</button>
@@ -651,8 +663,9 @@
         <button id="fmtRevertBtn" type="button" class="ft-btn text-slate-600 hover:text-slate-900" title="Restore original">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
-        <button id="fmtDeleteBtn" type="button" class="ft-btn text-rose-600 hover:bg-rose-50 hover:border-rose-200" title="Delete">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        <button id="fmtKeyboardBtn" type="button" class="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11.5px] font-medium shadow-sm transition shrink-0" title="Edit text">
+          <i data-lucide="pencil" class="w-3 h-3"></i>
+          <span>Edit</span>
         </button>
       </div>
     </div>
@@ -908,8 +921,14 @@
       el.shapesMenuBtn.addEventListener('click', (ev) => { ev.stopPropagation(); openPortalDropdown(el.shapesMenuBtn, el.shapesMenu); });
 
       el.sidebarToggleBtn.addEventListener('click', () => {
-        el.thumbSidebar.classList.toggle('hidden');
-        el.thumbSidebar.classList.toggle('md:flex');
+        const isCurrentlyHidden = el.thumbSidebar.classList.contains('hidden');
+        if (isCurrentlyHidden) {
+          el.thumbSidebar.classList.remove('hidden');
+          el.thumbSidebar.classList.add('flex');
+        } else {
+          el.thumbSidebar.classList.add('hidden');
+          el.thumbSidebar.classList.remove('flex', 'md:flex');
+        }
       });
       const appHeaderEl = document.getElementById('appHeader');
       const fileNameDoneBtn = document.getElementById('fileNameDoneBtn');
@@ -1340,13 +1359,54 @@
         renderPageOverlays(pageObj);
       }
 
-      el.addBlankPageBtn.addEventListener('click', () => {
+      function addEmptyPage() {
         state.extraBlankPages++;
         appendBlankPageDom(state.pages.length + 1, Math.min(window.devicePixelRatio || 1, 2));
         renderThumbnails();
         state.pages[state.pages.length - 1].overlayEl.parentElement.scrollIntoView({ behavior: 'smooth' });
-        showToast('Page added');
-      });
+        showToast('Empty page added');
+      }
+      el.addBlankPageBtn.addEventListener('click', addEmptyPage);
+
+      const sidebarAddPageBtn = document.getElementById('sidebarAddPageBtn');
+      const sidebarImportPdfBtn = document.getElementById('sidebarImportPdfBtn');
+      const mergePdfFileInput = document.getElementById('mergePdfFileInput');
+      if (sidebarAddPageBtn) sidebarAddPageBtn.addEventListener('click', addEmptyPage);
+      if (sidebarImportPdfBtn && mergePdfFileInput) {
+        sidebarImportPdfBtn.addEventListener('click', () => mergePdfFileInput.click());
+        mergePdfFileInput.addEventListener('change', async (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          ev.target.value = '';
+          if (!file) return;
+          try {
+            const newBytes = new Uint8Array(await file.arrayBuffer());
+            if (!window.PDFLib || !window.pdfjsLib) {
+              showToast('PDF libraries loading, try again');
+              return;
+            }
+            const prevCount = state.pages.length;
+            const { PDFDocument } = PDFLib;
+            const baseDoc = state.pdfBytes ? await PDFDocument.load(state.pdfBytes.slice()) : await PDFDocument.create();
+            for (let b = 0; b < state.extraBlankPages; b++) baseDoc.addPage([612, 792]);
+            state.extraBlankPages = 0;
+
+            const extraDoc = await PDFDocument.load(newBytes);
+            const copied = await baseDoc.copyPages(extraDoc, extraDoc.getPageIndices());
+            copied.forEach((pg) => baseDoc.addPage(pg));
+
+            state.pdfBytes = new Uint8Array(await baseDoc.save());
+            state.pdfJsDoc = await pdfjsLib.getDocument({ data: state.pdfBytes.slice() }).promise;
+            await renderAllPages();
+            if (state.pages[prevCount]) {
+              state.pages[prevCount].overlayEl.parentElement.scrollIntoView({ behavior: 'smooth' });
+            }
+            showToast(`Added ${copied.length} page${copied.length > 1 ? 's' : ''}`);
+          } catch (err) {
+            console.error(err);
+            showToast('Could not import PDF');
+          }
+        });
+      }
 
       function findSpanWithPage(spanId) {
         for (const p of state.pages) {
@@ -1379,7 +1439,13 @@
         return state.edits[spanId];
       }
 
+      function cleanupUncommittedDrafts() {
+        const selId = state.selected && state.selected.kind === 'overlay' ? state.selected.id : null;
+        state.overlays = state.overlays.filter((o) => !o.isDraftNew || o.id === selId);
+      }
+
       function rerenderAllOverlays() {
+        cleanupUncommittedDrafts();
         for (const pageObj of state.pages) renderPageOverlays(pageObj);
         positionFloatingToolbar();
       }
@@ -1478,6 +1544,7 @@
           if (Math.abs(curDxPt) > 0.25 || Math.abs(curDyPt) > 0.25) {
             targetObj.xPt = origXPt + curDxPt;
             targetObj.yPt = origYPt + curDyPt;
+            if (targetObj.isDraftNew) delete targetObj.isDraftNew;
             pushHistory();
           } else if (kind === 'span' && wasUnmodifiedSpan) {
             // Did not actually move: revert lazy edit so original PDF font stays untouched
@@ -1773,18 +1840,18 @@
               rerenderAllOverlays();
               return;
             }
-            // Double-tap empty space to add brand-new text (prevents accidental text boxes when scrolling!)
+            // Double-tap empty space creates a temporary draft; only commits if user taps Edit!
             if (isDoubleTap(`blank:${pageNum}`)) {
+              state.overlays = state.overlays.filter((o) => !o.isDraftNew);
               const id = `ov_${state.nextId++}`;
               const fontSize = 13;
               state.overlays.push({
-                id, type: 'text', pageNum,
+                id, type: 'text', pageNum, isDraftNew: true,
                 xPt: startX / s, yPt: heightPt - (startY / s) - fontSize * 0.2,
-                text: 'New text', fontFamily: 'Helvetica', fontSize, bold: false, italic: false, color: '#111827',
+                text: 'New text', fontFamily: 'Helvetica', fontSize, bold: false, italic: false, underline: false, color: '#111827',
               });
               state.selected = { kind: 'overlay', id };
               state.editingTextId = null;
-              pushHistory();
               rerenderAllOverlays();
             }
             return;
@@ -1991,7 +2058,15 @@
         ev.stopPropagation();
         if (!state.selected) return;
         const { kind, id } = state.selected;
-        if (kind === 'span') ensureSpanEdit(id);
+        if (kind === 'span') {
+          ensureSpanEdit(id);
+        } else {
+          const ov = state.overlays.find((o) => o.id === id);
+          if (ov && ov.isDraftNew) {
+            delete ov.isDraftNew;
+            pushHistory();
+          }
+        }
         state.editingTextId = id;
         setKeyboardMode(true);
         rerenderAllOverlays();
@@ -2037,8 +2112,24 @@
         showToast('Reverted');
       });
 
+      let deleteArmTimer = null;
+      function resetDeleteArm() {
+        clearTimeout(deleteArmTimer);
+        deleteArmTimer = null;
+        el.fmtDeleteBtn.dataset.armed = '';
+        el.fmtDeleteBtn.classList.remove('!bg-rose-600', '!text-white', '!border-rose-600');
+      }
       el.fmtDeleteBtn.addEventListener('click', () => {
         if (!state.selected) return;
+        if (el.fmtDeleteBtn.dataset.armed !== '1') {
+          el.fmtDeleteBtn.dataset.armed = '1';
+          el.fmtDeleteBtn.classList.add('!bg-rose-600', '!text-white', '!border-rose-600');
+          showToast('Tap delete again to confirm');
+          clearTimeout(deleteArmTimer);
+          deleteArmTimer = setTimeout(resetDeleteArm, 2600);
+          return;
+        }
+        resetDeleteArm();
         if (state.selected.kind === 'span') {
           const e = ensureSpanEdit(state.selected.id);
           if (e) e.deleted = true;
@@ -2370,7 +2461,7 @@
           }
 
           for (const item of state.overlays) {
-            if (item.pageNum !== pageObj.pageNum) continue;
+            if (item.pageNum !== pageObj.pageNum || item.isDraftNew) continue;
             const topY = pageObj.heightPt - item.yPt - (item.heightPt || 0);
             if ((item.type === 'text' || item.type === 'stamp') && item.text) {
               ctx.font = `${item.italic ? 'italic ' : ''}${item.bold ? '700 ' : '400 '}${item.fontSize}px ${cssFontFamily(item.fontFamily)}`;
@@ -2486,7 +2577,7 @@
             }
             for (const item of state.overlays) {
               const page = pdfPages[item.pageNum - 1];
-              if (!page) continue;
+              if (!page || item.isDraftNew) continue;
               if (item.type === 'text' || item.type === 'stamp') {
                 await drawTextSafe(pdfDoc, page, item.text, { x: item.xPt, y: item.yPt, size: item.fontSize, fontFamily: item.fontFamily, bold: item.bold, italic: item.italic, underline: item.underline, color: item.color }, fontMap);
               } else if (item.type === 'whiteout') {
