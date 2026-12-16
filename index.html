@@ -671,7 +671,8 @@
       display: inline-block;
       white-space: pre;
     }
-    .overlay-item { position: absolute; cursor: pointer; z-index: 15; will-change: transform; }
+    .overlay-item { position: absolute; cursor: pointer; z-index: 20; will-change: transform; }
+    .overlay-item.is-selected { z-index: 30; }
     .overlay-item.is-selected { touch-action: none; }
     .resize-handle {
       position: absolute;
@@ -1120,7 +1121,7 @@
   </div>
   <div id="imageMenu" class="dropdown-menu hidden">
     <button type="button" class="dropdown-item" id="menuAddImageBtn"><i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Add New Image</button>
-    <button type="button" class="dropdown-item" id="menuRemovePdfImgsBtn"><i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i> Remove PDF Pictures</button>
+    <button type="button" class="dropdown-item" id="menuRemovePdfImgsBtn"><i data-lucide="move" class="w-3.5 h-3.5 text-blue-600"></i> Move / Remove PDF Pics</button>
   </div>
 
   <!-- Minimal Find & Replace Bar -->
@@ -1487,6 +1488,7 @@
         qrPanelOpen: false,
         selectedQrId: null,
         deletedPdfImages: {},
+        lastRemovedPic: null,
         pdfPicMode: false,
         qrManualMode: false,
         edits: {},
@@ -1671,7 +1673,7 @@
           const totalPics = state.pages.reduce((acc, pg) => acc + (pg.pdfImages ? pg.pdfImages.length : 0), 0);
           rerenderAllOverlays();
           if (state.pdfPicMode) {
-            showToast(totalPics ? `Found ${totalPics} picture${totalPics > 1 ? 's' : ''} — tap × to remove` : 'No embedded pictures found (use Whiteout to cover vector graphics)');
+            showToast(totalPics ? `Found ${totalPics} picture${totalPics > 1 ? 's' : ''} — tap to move/resize or × to remove` : 'No embedded pictures found');
           } else {
             showToast('Picture remove mode off');
           }
@@ -2852,7 +2854,7 @@
             cover.style.width = `${pic.widthPt * s}px`;
             cover.style.height = `${pic.heightPt * s}px`;
             cover.style.backgroundColor = pic.bgColor || '#ffffff';
-            cover.style.zIndex = '13';
+            cover.style.zIndex = '6';
             cover.style.pointerEvents = 'none';
             overlayEl.appendChild(cover);
           }
@@ -2863,6 +2865,44 @@
             pbox.style.top = `${pic.yTopPt * s}px`;
             pbox.style.width = `${pic.widthPt * s}px`;
             pbox.style.height = `${pic.heightPt * s}px`;
+            pbox.style.cursor = isDel ? 'default' : 'pointer';
+            pbox.title = isDel ? 'Removed picture' : 'Tap to move or resize this picture';
+            if (!isDel) {
+              pbox.addEventListener('pointerdown', (ev) => {
+                if (ev.target.closest('.overlay-delete-btn')) return;
+                ev.stopPropagation();
+                // Lift existing PDF photo into a movable, resizable image overlay!
+                const sx = Math.max(0, Math.floor(pic.xPt * s * pageObj.dpr));
+                const sy = Math.max(0, Math.floor(pic.yTopPt * s * pageObj.dpr));
+                const sw = Math.max(2, Math.min(pageObj.canvas.width - sx, Math.ceil(pic.widthPt * s * pageObj.dpr)));
+                const sh = Math.max(2, Math.min(pageObj.canvas.height - sy, Math.ceil(pic.heightPt * s * pageObj.dpr)));
+                const crop = document.createElement('canvas');
+                crop.width = sw;
+                crop.height = sh;
+                crop.getContext('2d').drawImage(pageObj.canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+                const dataUrl = crop.toDataURL('image/png');
+                state.deletedPdfImages[pic.id] = { ...pic };
+                const newId = `ov_${state.nextId++}`;
+                state.overlays.push({
+                  id: newId,
+                  type: 'image',
+                  pageNum: pageObj.pageNum,
+                  xPt: pic.xPt,
+                  yPt: pageObj.heightPt - pic.yTopPt - pic.heightPt,
+                  widthPt: pic.widthPt,
+                  heightPt: pic.heightPt,
+                  dataUrl,
+                  fromPdfPicId: pic.id,
+                });
+                state.pdfPicMode = false;
+                if (imageMenuBtn) imageMenuBtn.classList.remove('active');
+                state.selected = { kind: 'overlay', id: newId };
+                state.editingTextId = null;
+                rerenderAllOverlays();
+                pushHistory();
+                showToast('Photo ready — drag to move or use corner icon to resize');
+              });
+            }
             const actBtn = document.createElement('button');
             actBtn.type = 'button';
             actBtn.className = 'overlay-delete-btn';
@@ -2877,7 +2917,8 @@
                 showToast('Picture restored');
               } else {
                 state.deletedPdfImages[pic.id] = { ...pic };
-                showToast('Picture removed');
+                state.lastRemovedPic = { ...pic };
+                showToast('Picture removed — add a new image to replace it');
               }
               rerenderAllOverlays();
             });
@@ -2897,7 +2938,7 @@
             cover.style.width = `${qr.widthPt * s}px`;
             cover.style.height = `${qr.heightPt * s}px`;
             cover.style.backgroundColor = qr.bgColor || '#ffffff';
-            cover.style.zIndex = '14';
+            cover.style.zIndex = '8';
             cover.style.pointerEvents = 'none';
             if (qr.status === 'edited' && qr.replacementDataUrl) {
               const img = document.createElement('img');
@@ -3332,6 +3373,18 @@
       // Tool Ribbon switching
       function setTool(tool) {
         closeDropdowns();
+        state.pdfPicMode = false;
+        state.qrManualMode = false;
+        if (state.qrPanelOpen) {
+          state.qrPanelOpen = false;
+          const qp = document.getElementById('qrPanel');
+          if (qp) qp.classList.add('hidden');
+        }
+        if (state.selected && state.selected.kind === 'overlay') {
+          state.selected = null;
+          state.editingTextId = null;
+          setKeyboardMode(false);
+        }
         if (tool === 'image') { el.imgFileInput.click(); return; }
         if (tool === 'sign') { el.sigModal.classList.remove('hidden'); return; }
         state.tool = tool;
@@ -3342,6 +3395,7 @@
         else if (['highlight', 'strike', 'underline'].includes(tool)) el.annotateMenuBtn.classList.add('active');
         else if (['rect', 'ellipse', 'line'].includes(tool)) el.shapesMenuBtn.classList.add('active');
         el.pagesContainer.classList.toggle('mode-text', tool === 'text');
+        rerenderAllOverlays();
       }
 
       document.querySelectorAll('.ribbon-btn[data-tool]').forEach((btn) => btn.addEventListener('click', () => setTool(btn.dataset.tool)));
@@ -3467,16 +3521,60 @@
       });
 
       // Image & PDF Upload
+      function getCurrentVisiblePage() {
+        if (!state.pages.length) return null;
+        const scrollRect = el.workspaceScroll.getBoundingClientRect();
+        const midY = scrollRect.top + scrollRect.height * 0.45;
+        let best = state.pages[0], bestDist = Infinity;
+        for (const pg of state.pages) {
+          const r = pg.overlayEl.parentElement.getBoundingClientRect();
+          const dist = Math.abs((r.top + r.bottom) / 2 - midY);
+          if (dist < bestDist) { bestDist = dist; best = pg; }
+        }
+        return best;
+      }
+
       el.imgFileInput.addEventListener('change', (ev) => {
         const file = ev.target.files && ev.target.files[0];
         if (!file || !state.pages.length) return;
         const reader = new FileReader();
         reader.onload = () => {
-          const targetPage = state.pages[0];
-          const id = `ov_${state.nextId++}`;
-          state.overlays.push({ id, type: 'image', pageNum: targetPage.pageNum, xPt: 80, yPt: targetPage.heightPt - 240, widthPt: 180, heightPt: 120, dataUrl: reader.result });
-          state.selected = { kind: 'overlay', id };
-          pushHistory(); rerenderAllOverlays();
+          const dataUrl = reader.result;
+          const imgProbe = new Image();
+          imgProbe.onload = () => {
+            const natW = imgProbe.naturalWidth || 180;
+            const natH = imgProbe.naturalHeight || 120;
+            const aspect = natW / Math.max(1, natH);
+            const slot = state.lastRemovedPic;
+            let targetPage = (slot && state.pages.find((pg) => pg.pageNum === slot.pageNum)) || getCurrentVisiblePage() || state.pages[0];
+            let xPt, yPt, widthPt, heightPt;
+            if (slot && targetPage.pageNum === slot.pageNum) {
+              // Fit neatly inside the removed picture's exact spot
+              widthPt = slot.widthPt;
+              heightPt = widthPt / aspect;
+              if (heightPt > slot.heightPt) {
+                heightPt = slot.heightPt;
+                widthPt = heightPt * aspect;
+              }
+              xPt = slot.xPt + (slot.widthPt - widthPt) / 2;
+              yPt = targetPage.heightPt - slot.yTopPt - slot.heightPt + (slot.heightPt - heightPt) / 2;
+              state.lastRemovedPic = null;
+            } else {
+              widthPt = Math.min(200, targetPage.widthPt * 0.45);
+              heightPt = widthPt / aspect;
+              xPt = (targetPage.widthPt - widthPt) / 2;
+              yPt = (targetPage.heightPt - heightPt) / 2;
+            }
+            state.pdfPicMode = false;
+            if (imageMenuBtn) imageMenuBtn.classList.remove('active');
+            const id = `ov_${state.nextId++}`;
+            state.overlays.push({ id, type: 'image', pageNum: targetPage.pageNum, xPt, yPt, widthPt, heightPt, dataUrl });
+            state.selected = { kind: 'overlay', id };
+            pushHistory();
+            rerenderAllOverlays();
+            showToast('Image added — drag to move or resize');
+          };
+          imgProbe.src = dataUrl;
         };
         reader.readAsDataURL(file);
         el.imgFileInput.value = '';
@@ -3887,32 +3985,6 @@
                 await drawTextSafe(pdfDoc, page, edit.text, { x: edit.xPt, y: edit.yPt, size: edit.fontSize, fontFamily: edit.fontFamily, bold: edit.bold, italic: edit.italic, underline: edit.underline, color: edit.color }, fontMap);
               }
             }
-            for (const item of state.overlays) {
-              const page = pdfPages[item.pageNum - 1];
-              if (!page || item.isDraftNew) continue;
-              if (item.type === 'text' || item.type === 'stamp') {
-                await drawTextSafe(pdfDoc, page, item.text, { x: item.xPt, y: item.yPt, size: item.fontSize, fontFamily: item.fontFamily, bold: item.bold, italic: item.italic, underline: item.underline, color: item.color }, fontMap);
-              } else if (item.type === 'whiteout') {
-                page.drawRectangle({ x: item.xPt, y: item.yPt, width: item.widthPt, height: item.heightPt, color: hexToPdfRgb(item.fill || '#ffffff') });
-              } else if (item.type === 'highlight') {
-                page.drawRectangle({ x: item.xPt, y: item.yPt, width: item.widthPt, height: item.heightPt, color: hexToPdfRgb(item.fill || '#fde047'), opacity: 0.38 });
-              } else if (item.type === 'strike' || item.type === 'underline' || item.type === 'line') {
-                const ly = item.type === 'underline' ? item.yPt + 2 : item.yPt + item.heightPt / 2;
-                page.drawLine({ start: { x: item.xPt, y: ly }, end: { x: item.xPt + item.widthPt, y: ly }, thickness: 1.8, color: hexToPdfRgb(item.stroke || '#e11d48') });
-              } else if (item.type === 'rect') {
-                const opts = { x: item.xPt, y: item.yPt, width: item.widthPt, height: item.heightPt, borderColor: hexToPdfRgb(item.stroke || '#2563eb'), borderWidth: 1.5 };
-                if (item.fill && item.fill !== 'transparent') opts.color = hexToPdfRgb(item.fill);
-                page.drawRectangle(opts);
-              } else if (item.type === 'ellipse') {
-                const opts = { x: item.xPt + item.widthPt / 2, y: item.yPt + item.heightPt / 2, xScale: item.widthPt / 2, yScale: item.heightPt / 2, borderColor: hexToPdfRgb(item.stroke || '#2563eb'), borderWidth: 1.5 };
-                if (item.fill && item.fill !== 'transparent') opts.color = hexToPdfRgb(item.fill);
-                page.drawEllipse(opts);
-              } else if ((item.type === 'image' || item.type === 'sign') && item.dataUrl) {
-                const bytes = await fetch(item.dataUrl).then((r) => r.arrayBuffer());
-                const embedded = item.dataUrl.startsWith('data:image/jpeg') ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
-                page.drawImage(embedded, { x: item.xPt, y: item.yPt, width: item.widthPt, height: item.heightPt });
-              }
-            }
             // Apply deleted embedded PDF pictures
             for (const pic of Object.values(state.deletedPdfImages || {})) {
               const page = pdfPages[pic.pageNum - 1];
@@ -3953,6 +4025,33 @@
                 }
               }
             }
+            for (const item of state.overlays) {
+              const page = pdfPages[item.pageNum - 1];
+              if (!page || item.isDraftNew) continue;
+              if (item.type === 'text' || item.type === 'stamp') {
+                await drawTextSafe(pdfDoc, page, item.text, { x: item.xPt, y: item.yPt, size: item.fontSize, fontFamily: item.fontFamily, bold: item.bold, italic: item.italic, underline: item.underline, color: item.color }, fontMap);
+              } else if (item.type === 'whiteout') {
+                page.drawRectangle({ x: item.xPt, y: item.yPt, width: item.widthPt, height: item.heightPt, color: hexToPdfRgb(item.fill || '#ffffff') });
+              } else if (item.type === 'highlight') {
+                page.drawRectangle({ x: item.xPt, y: item.yPt, width: item.widthPt, height: item.heightPt, color: hexToPdfRgb(item.fill || '#fde047'), opacity: 0.38 });
+              } else if (item.type === 'strike' || item.type === 'underline' || item.type === 'line') {
+                const ly = item.type === 'underline' ? item.yPt + 2 : item.yPt + item.heightPt / 2;
+                page.drawLine({ start: { x: item.xPt, y: ly }, end: { x: item.xPt + item.widthPt, y: ly }, thickness: 1.8, color: hexToPdfRgb(item.stroke || '#e11d48') });
+              } else if (item.type === 'rect') {
+                const opts = { x: item.xPt, y: item.yPt, width: item.widthPt, height: item.heightPt, borderColor: hexToPdfRgb(item.stroke || '#2563eb'), borderWidth: 1.5 };
+                if (item.fill && item.fill !== 'transparent') opts.color = hexToPdfRgb(item.fill);
+                page.drawRectangle(opts);
+              } else if (item.type === 'ellipse') {
+                const opts = { x: item.xPt + item.widthPt / 2, y: item.yPt + item.heightPt / 2, xScale: item.widthPt / 2, yScale: item.heightPt / 2, borderColor: hexToPdfRgb(item.stroke || '#2563eb'), borderWidth: 1.5 };
+                if (item.fill && item.fill !== 'transparent') opts.color = hexToPdfRgb(item.fill);
+                page.drawEllipse(opts);
+              } else if ((item.type === 'image' || item.type === 'sign') && item.dataUrl) {
+                const bytes = await fetch(item.dataUrl).then((r) => r.arrayBuffer());
+                const embedded = item.dataUrl.startsWith('data:image/jpeg') ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
+                page.drawImage(embedded, { x: item.xPt, y: item.yPt, width: item.widthPt, height: item.heightPt });
+              }
+            }
+
             outBytes = await pdfDoc.save();
           } else {
             outBytes = await buildCanvasFallbackPdfBytes();
