@@ -533,41 +533,67 @@
       padding: 0 3px;
       pointer-events: none;
     }
-    .pdf-pic-box.is-focused {
-      border-color: #2563eb;
-      background: rgba(37, 99, 235, 0.10);
-      z-index: 28;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    .pdf-pic-box.is-passive {
+      border: 1.5px dashed rgba(13, 148, 136, 0.55);
+      background: rgba(13, 148, 136, 0.03);
+      z-index: 7;
     }
-    .pic-inline-bar {
+    .pdf-pic-box.is-passive.is-qr-pic {
+      border-color: rgba(99, 102, 241, 0.62);
+      background: rgba(99, 102, 241, 0.035);
+    }
+    .pdf-pic-box.is-passive:hover {
+      border: 1.5px dashed rgba(13, 148, 136, 0.88);
+      background: rgba(13, 148, 136, 0.08);
+    }
+    .pdf-pic-box.is-passive.is-qr-pic:hover {
+      border-color: rgba(79, 70, 229, 0.92);
+      background: rgba(99, 102, 241, 0.10);
+    }
+    .pdf-pic-box.is-locked-passive {
+      border-color: transparent !important;
+      background: transparent !important;
+      pointer-events: none !important;
+    }
+    .pdf-pic-box.is-locked-edit {
+      border: 1.5px dashed rgba(100, 116, 139, 0.65);
+      background: rgba(100, 116, 139, 0.08);
+    }
+    .pic-cap-btn.cap-lock { background: rgba(245, 158, 11, 0.28); color: #fde68a; }
+    .pdf-pic-box.is-focused {
+      border: 2px dashed #2563eb;
+      background: rgba(37, 99, 235, 0.08);
+      z-index: 28;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+    .pic-capsule-row {
       position: absolute;
       left: 50%;
-      top: -40px;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       padding: 3px 5px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
-      z-index: 45;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
+      z-index: 46;
       white-space: nowrap;
       pointer-events: auto;
     }
-    .pic-inline-bar.bar-below {
-      top: auto;
-      bottom: -40px;
-    }
-    .pic-inline-btn {
+    .pic-capsule-row.pos-top { top: -36px; }
+    .pic-capsule-row.pos-bottom { bottom: -36px; }
+    .pic-capsule-row.align-left { left: 0; transform: none; }
+    .pic-capsule-row.align-right { left: auto; right: 0; transform: none; }
+    .pic-cap-btn {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      padding: 4px 7px;
+      padding: 4px 8px;
       border-radius: 999px;
       border: none;
-      background: rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.11);
       color: #f8fafc;
       font-size: 10px;
       font-weight: 600;
@@ -575,11 +601,52 @@
       cursor: pointer;
       transition: background 0.12s ease, transform 0.12s ease;
     }
-    .pic-inline-btn:hover { background: rgba(255, 255, 255, 0.22); }
-    .pic-inline-btn:active { transform: scale(0.94); }
-    .pic-inline-btn.btn-replace { background: rgba(16, 185, 129, 0.28); color: #a7f3d0; }
-    .pic-inline-btn.btn-bg { background: rgba(124, 58, 237, 0.38); color: #ddd6fe; }
-    .pic-inline-btn.btn-clone { background: rgba(37, 99, 235, 0.34); color: #bfdbfe; }
+    .pic-cap-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .pic-cap-btn:active { transform: scale(0.94); }
+    .pic-cap-btn.cap-replace { background: rgba(16, 185, 129, 0.24); color: #a7f3d0; }
+    .pic-cap-btn.cap-bg { background: rgba(124, 58, 237, 0.30); color: #ddd6fe; }
+    .pic-cap-btn.cap-clone { background: rgba(37, 99, 235, 0.28); color: #bfdbfe; }
+    .pic-cap-btn.cap-qr { background: rgba(99, 102, 241, 0.36); color: #e0e7ff; }
+    .pic-cap-btn.cap-remove { background: rgba(225, 29, 72, 0.28); color: #fecdd3; }
+    .pic-cap-btn.cap-restore { background: rgba(16, 185, 129, 0.30); color: #a7f3d0; }
+    #pdfRenderProgress {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(4px);
+      padding: 16px;
+    }
+    #pdfRenderProgress.hidden { display: none; }
+    .render-progress-card {
+      width: 100%;
+      max-width: 310px;
+      border-radius: 18px;
+      padding: 16px 18px;
+      background: var(--chrome-bg, #ffffff);
+      border: 1px solid var(--chrome-border, #e2e8f0);
+      color: var(--chrome-text, #0f172a);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+    }
+    .qr-manual-capture-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      cursor: crosshair;
+      touch-action: none;
+      background: rgba(79, 70, 229, 0.035);
+    }
+    .qr-manual-box {
+      position: absolute;
+      border: 2px dashed #4f46e5;
+      background: rgba(99, 102, 241, 0.14);
+      border-radius: 6px;
+      pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 4px 14px rgba(79, 70, 229, 0.28);
+    }
     .pic-inline-btn.btn-remove { background: rgba(225, 29, 72, 0.35); color: #fecdd3; }
     .pic-inline-btn.btn-restore { background: rgba(16, 185, 129, 0.35); color: #a7f3d0; }
     .qr-highlight-box {
@@ -617,7 +684,8 @@
       backdrop-filter: blur(20px) saturate(165%);
       -webkit-backdrop-filter: blur(20px) saturate(165%);
     }
-    body.hide-field-marks .mode-text .pdf-text-span:not(.is-selected):not(:hover) {
+    body.hide-field-marks .mode-text .pdf-text-span:not(.is-selected):not(:hover),
+    body.hide-field-marks .pdf-pic-box.is-passive:not(:hover) {
       border-color: transparent !important;
       background-color: transparent !important;
     }
@@ -1200,22 +1268,7 @@
         <span class="tool-label">Text</span>
       </button>
 
-      <button class="ribbon-btn" data-tool="link" title="Links">
-        <i data-lucide="link-2" class="w-4 h-4"></i>
-        <span class="tool-label">Links</span>
-      </button>
-
-      <button id="qrToolBtn" class="ribbon-btn" type="button" title="QR Code Scanner & Editor">
-        <i data-lucide="qr-code" class="w-4 h-4"></i>
-        <span class="tool-label">QR</span>
-      </button>
-
-      <button id="formsMenuBtn" class="ribbon-btn" type="button" title="Forms">
-        <i data-lucide="circle-check" class="w-4 h-4"></i>
-        <span class="tool-label">Forms</span>
-      </button>
-
-      <button id="imageMenuBtn" class="ribbon-btn" type="button" title="Images (Add or Remove PDF Pictures)">
+      <button id="imageMenuBtn" class="ribbon-btn" type="button" title="Images (Add, Edit or Lock PDF Pictures)">
         <i data-lucide="image-plus" class="w-4 h-4"></i>
         <span class="tool-label">Image</span>
       </button>
@@ -1223,6 +1276,11 @@
       <button id="bgToolBtn" class="ribbon-btn" type="button" title="Background Remover & Changer">
         <i data-lucide="paint-bucket" class="w-4 h-4"></i>
         <span class="tool-label">BG</span>
+      </button>
+
+      <button id="qrToolBtn" class="ribbon-btn" type="button" title="QR Code Scanner & Editor">
+        <i data-lucide="qr-code" class="w-4 h-4"></i>
+        <span class="tool-label">QR</span>
       </button>
 
       <button class="ribbon-btn" data-tool="sign" title="Sign">
@@ -1235,6 +1293,11 @@
         <span class="tool-label">Whiteout</span>
       </button>
 
+      <button id="formsMenuBtn" class="ribbon-btn" type="button" title="Forms">
+        <i data-lucide="circle-check" class="w-4 h-4"></i>
+        <span class="tool-label">Forms</span>
+      </button>
+
       <button id="annotateMenuBtn" class="ribbon-btn" type="button" title="Annotate">
         <i data-lucide="highlighter" class="w-4 h-4"></i>
         <span class="tool-label">Annotate</span>
@@ -1243,6 +1306,11 @@
       <button id="shapesMenuBtn" class="ribbon-btn" type="button" title="Shapes">
         <i data-lucide="shapes" class="w-4 h-4"></i>
         <span class="tool-label">Shapes</span>
+      </button>
+
+      <button class="ribbon-btn" data-tool="link" title="Links">
+        <i data-lucide="link-2" class="w-4 h-4"></i>
+        <span class="tool-label">Links</span>
       </button>
 
       <div class="w-px h-4 bg-slate-200 mx-0.5 shrink-0"></div>
@@ -1285,6 +1353,7 @@
   <div id="imageMenu" class="dropdown-menu hidden">
     <button type="button" class="dropdown-item" id="menuAddImageBtn"><i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Add New Image</button>
     <button type="button" class="dropdown-item" id="menuRemovePdfImgsBtn"><i data-lucide="scan-search" class="w-3.5 h-3.5 text-blue-600"></i> Edit PDF Pictures</button>
+    <button type="button" class="dropdown-item" id="menuToggleLockPicsBtn"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-600"></i> <span id="menuToggleLockPicsLabel">Lock Pics (Text Only)</span></button>
   </div>
 
   <!-- Minimal Find & Replace Bar -->
@@ -1336,6 +1405,26 @@
         <div class="py-20 text-center text-slate-400 text-xs">Loading...</div>
       </div>
     </main>
+
+    <!-- Live PDF Render Progress & Timer Overlay (Text, Images & QR Ready on Open) -->
+    <div id="pdfRenderProgress" class="hidden">
+      <div class="render-progress-card">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-4 h-4 rounded-full border-2 border-blue-500 border-t-transparent animate-spin shrink-0"></span>
+            <span id="pdfRenderTitle" class="text-xs font-bold truncate">Preparing PDF...</span>
+          </div>
+          <span id="pdfRenderTimer" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 shrink-0">0.0s</span>
+        </div>
+        <div class="w-full h-2 rounded-full overflow-hidden mb-2" style="background: var(--chrome-border, #e2e8f0);">
+          <div id="pdfRenderBar" class="h-full rounded-full transition-all duration-200" style="width: 8%; background: linear-gradient(90deg, #2563eb, #6366f1);"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10.5px]" style="color: var(--chrome-muted, #64748b);">
+          <span id="pdfRenderStep" class="truncate">Loading pages, photos & QR...</span>
+          <span id="pdfRenderPct" class="font-semibold shrink-0 ml-2">8%</span>
+        </div>
+      </div>
+    </div>
 
     <!-- Floating PDF Background Remover & Changer Panel -->
     <div id="bgPanel" class="hidden fixed left-1/2 -translate-x-1/2 top-[96px] sm:top-[104px] z-40 w-[332px] max-w-[calc(100vw-16px)] rounded-2xl border p-3">
@@ -1723,6 +1812,8 @@
         qrPanelOpen: false,
         selectedQrId: null,
         deletedPdfImages: {},
+        lockedPdfImages: {},
+        lockAllPdfPics: false,
         lastRemovedPic: null,
         pageBgSettings: {},
         bgPanelOpen: false,
@@ -1871,6 +1962,40 @@
       const imageMenu = document.getElementById('imageMenu');
       const menuAddImageBtn = document.getElementById('menuAddImageBtn');
       const menuRemovePdfImgsBtn = document.getElementById('menuRemovePdfImgsBtn');
+      const menuToggleLockPicsBtn = document.getElementById('menuToggleLockPicsBtn');
+      const menuToggleLockPicsLabel = document.getElementById('menuToggleLockPicsLabel');
+      function syncLockPicsMenuLabel() {
+        if (!menuToggleLockPicsLabel) return;
+        const lockedCount = Object.keys(state.lockedPdfImages || {}).length;
+        if (state.lockAllPdfPics || lockedCount > 0) {
+          menuToggleLockPicsLabel.textContent = state.lockAllPdfPics
+            ? 'Unlock All Pics'
+            : `Unlock Locked Pics (${lockedCount})`;
+        } else {
+          menuToggleLockPicsLabel.textContent = 'Lock Pics (Text Only)';
+        }
+      }
+      if (menuToggleLockPicsBtn) {
+        menuToggleLockPicsBtn.addEventListener('click', () => {
+          closeDropdowns();
+          const lockedCount = Object.keys(state.lockedPdfImages || {}).length;
+          if (state.lockAllPdfPics || lockedCount > 0) {
+            state.lockAllPdfPics = false;
+            state.lockedPdfImages = {};
+            syncLockPicsMenuLabel();
+            rerenderAllOverlays();
+            showToast('PDF pictures unlocked — tap any photo to edit');
+          } else {
+            state.lockAllPdfPics = true;
+            state.activePdfPicId = null;
+            state.pdfPicMode = false;
+            if (imageMenuBtn) imageMenuBtn.classList.remove('active');
+            syncLockPicsMenuLabel();
+            rerenderAllOverlays();
+            showToast('PDF pictures locked — select text freely above images');
+          }
+        });
+      }
       function closeDropdowns() {
         el.formsMenu.classList.add('hidden');
         el.annotateMenu.classList.add('hidden');
@@ -1909,9 +2034,8 @@
         }
         state.clonePatchTarget = null;
         state.clonePatchBackup = null;
-        state.pdfPicMode = true;
         state.activePdfPicId = tid;
-        if (imageMenuBtn) imageMenuBtn.classList.add('active');
+        if (!state.pdfPicMode && imageMenuBtn) imageMenuBtn.classList.remove('active');
         rerenderAllOverlays();
         if (!silent) showToast('Clone BG cancelled');
       }
@@ -2226,17 +2350,49 @@
       }
 
       async function createSamplePdfBytes() {
-        const { PDFDocument, StandardFonts, rgb } = PDFLib;
+        const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
         const pdfDoc = await PDFDocument.create();
         const page = pdfDoc.addPage([612, 792]);
         const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
         const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
-        page.drawRectangle({ x: 0, y: 686, width: 612, height: 106, color: rgb(0.91, 0.95, 0.99) });
-        page.drawText('ACME STUDIO LLC', { x: 48, y: 744, size: 22, font: fontBold, color: rgb(0.08, 0.14, 0.28) });
-        page.drawText('Web Design & Product Engineering', { x: 48, y: 720, size: 11, font: fontReg, color: rgb(0.32, 0.40, 0.52) });
+        // Soft tinted paper background + subtle side accent + faint watermark
+        page.drawRectangle({ x: 0, y: 0, width: 612, height: 792, color: rgb(0.968, 0.976, 0.992) });
+        page.drawRectangle({ x: 0, y: 0, width: 10, height: 792, color: rgb(0.20, 0.38, 0.72) });
+        page.drawCircle({ x: 560, y: 260, size: 110, color: rgb(0.925, 0.945, 0.985), opacity: 0.7 });
+        page.drawText('ACME STUDIO', {
+          x: 135, y: 280, size: 54, font: fontBold,
+          color: rgb(0.84, 0.88, 0.94), opacity: 0.38, rotate: degrees(32),
+        });
+
+        // Header banner
+        page.drawRectangle({ x: 10, y: 682, width: 602, height: 110, color: rgb(0.89, 0.935, 0.985) });
+        page.drawText('ACME STUDIO LLC', { x: 116, y: 744, size: 21, font: fontBold, color: rgb(0.08, 0.14, 0.28) });
+        page.drawText('Web Design & Product Engineering', { x: 116, y: 720, size: 11, font: fontReg, color: rgb(0.32, 0.40, 0.52) });
         page.drawText('INVOICE #INV-2026-041', { x: 390, y: 744, size: 15, font: fontBold, color: rgb(0.14, 0.63, 0.38) });
         page.drawText('Date: December 16, 2026', { x: 390, y: 720, size: 11, font: fontReg, color: rgb(0.24, 0.32, 0.44) });
+
+        // Embedded Studio Brand Logo Image (test Edit PDF Pictures, Move, Replace, Clone BG & Clone Photo!)
+        try {
+          const logoCanvas = document.createElement('canvas');
+          logoCanvas.width = 160; logoCanvas.height = 160;
+          const lctx = logoCanvas.getContext('2d');
+          const grad = lctx.createLinearGradient(0, 0, 160, 160);
+          grad.addColorStop(0, '#1e3a8a');
+          grad.addColorStop(1, '#2563eb');
+          lctx.fillStyle = grad;
+          lctx.beginPath();
+          lctx.roundRect(8, 8, 144, 144, 30);
+          lctx.fill();
+          lctx.fillStyle = '#ffffff';
+          lctx.font = 'bold 64px sans-serif';
+          lctx.textAlign = 'center';
+          lctx.textBaseline = 'middle';
+          lctx.fillText('AS', 80, 84);
+          const logoBytes = await fetch(logoCanvas.toDataURL('image/png')).then((r) => r.arrayBuffer());
+          const logoImg = await pdfDoc.embedPng(logoBytes);
+          page.drawImage(logoImg, { x: 46, y: 706, width: 56, height: 56 });
+        } catch {}
 
         page.drawText('BILL TO', { x: 48, y: 646, size: 10, font: fontBold, color: rgb(0.45, 0.52, 0.62) });
         page.drawText('Priya Sharma, Horizon Ventures', { x: 48, y: 628, size: 13, font: fontBold, color: rgb(0.1, 0.14, 0.2) });
@@ -2256,7 +2412,7 @@
         ];
         rows.forEach((r, idx) => {
           const y = 506 - idx * 36;
-          if (idx % 2 === 1) page.drawRectangle({ x: 48, y: y - 10, width: 516, height: 34, color: rgb(0.95, 0.97, 0.99) });
+          page.drawRectangle({ x: 48, y: y - 10, width: 516, height: 34, color: idx % 2 === 1 ? rgb(0.92, 0.95, 0.99) : rgb(0.99, 0.995, 1) });
           page.drawText(r[0], { x: 60, y, size: 11, font: fontReg, color: rgb(0.15, 0.2, 0.28) });
           page.drawText(r[1], { x: 374, y, size: 11, font: fontReg, color: rgb(0.15, 0.2, 0.28) });
           page.drawText(r[2], { x: 422, y, size: 11, font: fontReg, color: rgb(0.15, 0.2, 0.28) });
@@ -2268,6 +2424,18 @@
         page.drawText('$2,500.00', { x: 494, y: 363, size: 11, font: fontReg, color: rgb(0.15, 0.2, 0.28) });
         page.drawText('Total Due:', { x: 380, y: 338, size: 14, font: fontBold, color: rgb(0.08, 0.14, 0.28) });
         page.drawText('$2,500.00', { x: 486, y: 338, size: 14, font: fontBold, color: rgb(0.14, 0.63, 0.38) });
+
+        // Real Scannable Payment QR Code (auto-detected during image render & editable in QR / Image modes!)
+        try {
+          const qrUrl = generateQrDataUrl('https://akrao47.github.io/Editpdf/', 360);
+          if (qrUrl) {
+            const qrBytes = await fetch(qrUrl).then((r) => r.arrayBuffer());
+            const qrImg = await pdfDoc.embedPng(qrBytes);
+            page.drawImage(qrImg, { x: 468, y: 90, width: 92, height: 92 });
+            page.drawText('Scan to Pay / Verify', { x: 468, y: 74, size: 9, font: fontReg, color: rgb(0.35, 0.42, 0.52) });
+          }
+        } catch {}
+
         page.drawText('Authorized Signature:', { x: 48, y: 142, size: 11, font: fontBold, color: rgb(0.22, 0.28, 0.36) });
         page.drawLine({ start: { x: 48, y: 102 }, end: { x: 240, y: 102 }, thickness: 1, color: rgb(0.65, 0.7, 0.78) });
 
@@ -2399,7 +2567,10 @@
         state.qrCodes = [];
         state.selectedQrId = null;
         state.deletedPdfImages = {};
+        state.lockedPdfImages = {};
+        state.lockAllPdfPics = false;
         state.lastRemovedPic = null;
+        if (typeof syncLockPicsMenuLabel === 'function') syncLockPicsMenuLabel();
         state.pageBgSettings = {};
         state.pdfPicMode = false;
         state.activePdfPicId = null;
@@ -2409,13 +2580,49 @@
         state.history = [];
         state.historyIndex = -1;
         setDisplayFileName(fileName);
-        el.pagesContainer.innerHTML = '<div class="py-16 text-slate-400 text-xs">Rendering...</div>';
-
-        const loadingTask = pdfjsLib.getDocument({ data: state.pdfBytes.slice() });
-        state.pdfDoc = await loadingTask.promise;
-        await renderAllPages();
-        pushHistory();
-        positionFloatingToolbar();
+        el.pagesContainer.innerHTML = '';
+        const progEl = document.getElementById('pdfRenderProgress');
+        const progTitle = document.getElementById('pdfRenderTitle');
+        const progTimer = document.getElementById('pdfRenderTimer');
+        const progBar = document.getElementById('pdfRenderBar');
+        const progStep = document.getElementById('pdfRenderStep');
+        const progPct = document.getElementById('pdfRenderPct');
+        const startTs = performance.now();
+        let timerInterval = null;
+        const setRenderProg = (pct, step, title) => {
+          const clamped = Math.max(4, Math.min(100, Math.round(pct)));
+          if (progBar) progBar.style.width = `${clamped}%`;
+          if (progPct) progPct.textContent = `${clamped}%`;
+          if (progStep && step) progStep.textContent = step;
+          if (progTitle && title) progTitle.textContent = title;
+        };
+        if (progEl) {
+          progEl.classList.remove('hidden');
+          setRenderProg(8, 'Loading PDF document...', 'Preparing Editor...');
+          timerInterval = setInterval(() => {
+            if (progTimer) progTimer.textContent = `${((performance.now() - startTs) / 1000).toFixed(1)}s`;
+          }, 100);
+        }
+        try {
+          const loadingTask = pdfjsLib.getDocument({ data: state.pdfBytes.slice() });
+          state.pdfDoc = await loadingTask.promise;
+          setRenderProg(18, 'Rendering text, photos & QR codes...', 'Rendering PDF...');
+          await renderAllPages((done, total, detail) => {
+            const pct = 18 + (done / Math.max(1, total)) * 78;
+            setRenderProg(pct, detail || `Rendering page ${done}/${total}...`);
+          });
+          setRenderProg(100, 'Text, Photos & QR ready!', 'Done');
+          pushHistory();
+          positionFloatingToolbar();
+          const imgCount = state.pages.reduce((a, pg) => a + (pg.pdfImages ? pg.pdfImages.length : 0), 0);
+          const qrCount = state.qrCodes.length;
+          if (imgCount || qrCount) {
+            showToast(`Ready — tap any text, photo (${imgCount})${qrCount ? ` or QR (${qrCount})` : ''} directly to edit`);
+          }
+        } finally {
+          if (timerInterval) clearInterval(timerInterval);
+          if (progEl) setTimeout(() => progEl.classList.add('hidden'), 180);
+        }
       }
 
       async function deletePage(pageNum) {
@@ -2506,7 +2713,7 @@
         if (window.lucide) window.lucide.createIcons();
       }
 
-      async function renderAllPages() {
+      async function renderAllPages(onProgress) {
         el.pagesContainer.innerHTML = '';
         state.pages = [];
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2566,7 +2773,50 @@
             await pdfPage.render({ canvasContext: ctx, viewport }).promise;
             ctx.drawImage = origDrawImage;
             for (const pic of detectedPdfImages) {
-              pic.bgColor = sampleQrBgHex(canvas, pic.xPt * state.scale * dpr, pic.yTopPt * state.scale * dpr, pic.widthPt * state.scale * dpr, pic.heightPt * state.scale * dpr);
+              const pxX = pic.xPt * state.scale * dpr;
+              const pxY = pic.yTopPt * state.scale * dpr;
+              const pxW = pic.widthPt * state.scale * dpr;
+              const pxH = pic.heightPt * state.scale * dpr;
+              pic.bgColor = sampleQrBgHex(canvas, pxX, pxY, pxW, pxH);
+              // Auto-check square-ish embedded images for QR codes right during rendering
+              const ar = pic.widthPt / Math.max(1, pic.heightPt);
+              if (window.jsQR && ar >= 0.72 && ar <= 1.38 && pic.widthPt >= 24 && pic.heightPt >= 24) {
+                try {
+                  const pad = 16;
+                  const cw = Math.max(180, Math.min(480, Math.round(pxW * 1.5)));
+                  const ch = Math.max(180, Math.min(480, Math.round(pxH * 1.5)));
+                  const qc = document.createElement('canvas');
+                  qc.width = cw + pad * 2;
+                  qc.height = ch + pad * 2;
+                  const qctx = qc.getContext('2d', { willReadFrequently: true });
+                  qctx.fillStyle = '#ffffff';
+                  qctx.fillRect(0, 0, qc.width, qc.height);
+                  qctx.imageSmoothingEnabled = false;
+                  qctx.drawImage(canvas, Math.max(0, pxX), Math.max(0, pxY), Math.max(2, pxW), Math.max(2, pxH), pad, pad, cw, ch);
+                  const res = window.jsQR(qctx.getImageData(0, 0, qc.width, qc.height).data, qc.width, qc.height, { inversionAttempts: 'attemptBoth' });
+                  if (res && res.data) {
+                    pic.isQr = true;
+                    pic.qrData = res.data;
+                    const existingQr = state.qrCodes.find((q) => q.pageNum === p && Math.abs(q.xPt - pic.xPt) < 10 && Math.abs(q.yTopPt - pic.yTopPt) < 10);
+                    if (!existingQr) {
+                      state.qrCodes.push({
+                        id: `qr_img_${p}_${pic.id}`,
+                        index: state.qrCodes.length + 1,
+                        pageNum: p,
+                        xPt: pic.xPt,
+                        yTopPt: pic.yTopPt,
+                        widthPt: pic.widthPt,
+                        heightPt: pic.heightPt,
+                        data: res.data,
+                        origData: res.data,
+                        bgColor: pic.bgColor || '#ffffff',
+                        status: 'active',
+                        replacementDataUrl: null,
+                      });
+                    }
+                  }
+                } catch {}
+              }
             }
 
             const bgCanvas = document.createElement('canvas');
@@ -2595,6 +2845,10 @@
             state.pages.push(pageObj);
             attachPageInteractions(pageObj);
             renderPageOverlays(pageObj);
+            if (typeof onProgress === 'function') {
+              onProgress(p, numPages, `Page ${p}/${numPages} · ${detectedPdfImages.length} photo${detectedPdfImages.length === 1 ? '' : 's'} & QR checked`);
+              await new Promise((r) => setTimeout(r, 0));
+            }
           }
         }
         for (let b = 0; b < state.extraBlankPages; b++) appendBlankPageDom(state.pages.length + 1, dpr);
@@ -3007,6 +3261,7 @@
 
             ev.stopPropagation();
             if (!state.singleClickMode && !isDoubleTap(`span:${span.id}`)) return;
+            state.activePdfPicId = null;
             state.selected = { kind: 'span', id: span.id };
             state.editingTextId = null;
             rerenderAllOverlays();
@@ -3208,46 +3463,98 @@
             overlayEl.appendChild(cover);
           }
 
-          if (state.pdfPicMode) {
+          // Always-ready in-PDF picture & QR interaction (direct tap in normal editor OR highlighted in Edit PDF Pictures mode!)
+          const canInteractPic = Boolean(state.pdfPicMode || state.tool === 'text') && !state.clonePatchTarget && !state.qrManualMode;
+          if (canInteractPic) {
             const isFocused = state.activePdfPicId === pic.id;
+            const matchedQr = (state.qrCodes || []).find((q) => q.pageNum === pageObj.pageNum && Math.abs(q.xPt - pic.xPt) < 14 && Math.abs(q.yTopPt - pic.yTopPt) < 14);
+            const isQrPic = Boolean(pic.isQr || matchedQr);
+
+            const isLocked = Boolean(state.lockAllPdfPics || state.lockedPdfImages[pic.id]);
             const pbox = document.createElement('div');
-            pbox.className = 'pdf-pic-box' + (isFocused ? ' is-focused' : (isDel ? ' is-deleted' : ''));
+            if (isLocked && !state.pdfPicMode) {
+              pbox.className = 'pdf-pic-box is-locked-passive';
+            } else if (isLocked && state.pdfPicMode) {
+              pbox.className = 'pdf-pic-box is-locked-edit';
+            } else if (isFocused) {
+              pbox.className = 'pdf-pic-box is-focused';
+            } else if (state.pdfPicMode) {
+              pbox.className = 'pdf-pic-box' + (isDel ? ' is-deleted' : '');
+            } else {
+              pbox.className = 'pdf-pic-box is-passive' + (isQrPic ? ' is-qr-pic' : '');
+            }
             pbox.style.left = `${pic.xPt * s}px`;
             pbox.style.top = `${pic.yTopPt * s}px`;
             pbox.style.width = `${pic.widthPt * s}px`;
             pbox.style.height = `${pic.heightPt * s}px`;
-            pbox.style.cursor = 'pointer';
-            pbox.title = 'Tap to show image options';
+            pbox.style.cursor = (isLocked && !state.pdfPicMode) ? 'default' : 'pointer';
+            pbox.title = isLocked ? 'Locked image (tap in Edit PDF Pictures to unlock)' : (isQrPic ? 'Tap to edit QR or image' : 'Tap to edit picture');
 
-            if (!isFocused) {
+            if (state.pdfPicMode && !isFocused) {
               const badge = document.createElement('div');
               badge.className = 'pdf-pic-badge';
-              badge.style.background = isPatched ? '#059669' : (isDel ? '#d97706' : 'rgba(15, 23, 42, 0.78)');
-              badge.textContent = isPatched ? 'Patched ✓ · Tap' : (isDel ? 'Removed · Tap' : 'Tap to Edit');
+              badge.style.background = isLocked ? '#64748b' : (isPatched ? '#059669' : (isDel ? '#d97706' : (isQrPic ? '#4f46e5' : 'rgba(15, 23, 42, 0.78)')));
+              badge.textContent = isLocked ? '🔒 Tap to Unlock' : (isPatched ? 'Patched ✓' : (isDel ? 'Removed' : (isQrPic ? 'QR' : 'Photo')));
               pbox.appendChild(badge);
             }
 
-            pbox.addEventListener('click', (ev) => {
-              if (ev.target.closest('.pic-inline-bar')) return;
-              ev.stopPropagation();
-              state.activePdfPicId = pic.id;
-              rerenderAllOverlays();
-            });
+            if (!(isLocked && !state.pdfPicMode)) {
+              pbox.addEventListener('pointerdown', (ev) => {
+                if (ev.target.closest('.pic-capsule-row')) return;
+                ev.stopPropagation();
+              });
+              pbox.addEventListener('click', (ev) => {
+                if (ev.target.closest('.pic-capsule-row')) return;
+                ev.stopPropagation();
+                if (isLocked && state.pdfPicMode) {
+                  delete state.lockedPdfImages[pic.id];
+                  if (state.lockAllPdfPics) state.lockAllPdfPics = false;
+                  syncLockPicsMenuLabel();
+                  state.activePdfPicId = pic.id;
+                  rerenderAllOverlays();
+                  showToast('Picture unlocked');
+                  return;
+                }
+                state.selected = null;
+                state.editingTextId = null;
+                setKeyboardMode(false);
+                el.floatingToolbar.classList.add('hidden');
+                state.activePdfPicId = isFocused ? null : pic.id;
+                rerenderAllOverlays();
+              });
+            }
 
             if (isFocused) {
-              const bar = document.createElement('div');
-              bar.className = 'pic-inline-bar' + ((pic.yTopPt * s) < 46 ? ' bar-below' : '');
-              bar.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+              const picCenterPx = (pic.xPt + pic.widthPt / 2) * s;
+              const pageWpx = pageObj.widthPt * s;
+              const alignCls = picCenterPx < 95 ? ' align-left' : (pageWpx - picCenterPx < 95 ? ' align-right' : '');
 
-              // 1. Move (lift original PDF photo into movable/resizable layer)
-              if (!isDel) {
-                const moveBtn = document.createElement('button');
-                moveBtn.type = 'button';
-                moveBtn.className = 'pic-inline-btn';
-                moveBtn.title = 'Move / Resize this photo';
-                moveBtn.textContent = '✥ Move';
-                moveBtn.addEventListener('click', (ev) => {
+              const topRow = document.createElement('div');
+              topRow.className = 'pic-capsule-row pos-top' + alignCls;
+              topRow.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+
+              const botRow = document.createElement('div');
+              botRow.className = 'pic-capsule-row pos-bottom' + alignCls;
+              botRow.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+
+              const addCapBtn = (row, cls, label, title, onClick) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `pic-cap-btn ${cls}`;
+                btn.title = title;
+                btn.textContent = label;
+                btn.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+                btn.addEventListener('click', (ev) => {
                   ev.stopPropagation();
+                  ev.preventDefault();
+                  onClick();
+                });
+                row.appendChild(btn);
+              };
+
+              // Top Row: Move · Replace · Edit QR (if QR detected)
+              if (!isDel) {
+                addCapBtn(topRow, '', '✥ Move', 'Move / Resize this photo', () => {
                   const dataUrl = cropOriginalPdfPic(pageObj, pic);
                   state.deletedPdfImages[pic.id] = { ...pic };
                   const newId = `ov_${state.nextId++}`;
@@ -3271,17 +3578,9 @@
                   pushHistory();
                   showToast('Photo ready — drag to move or use corner icon to resize');
                 });
-                bar.appendChild(moveBtn);
               }
 
-              // 2. Replace (remove & pick new image into exact spot)
-              const replaceBtn = document.createElement('button');
-              replaceBtn.type = 'button';
-              replaceBtn.className = 'pic-inline-btn btn-replace';
-              replaceBtn.title = 'Replace with a new photo';
-              replaceBtn.textContent = '⇄ Replace';
-              replaceBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
+              addCapBtn(topRow, 'cap-replace', '⇄ Replace', 'Replace with a new photo', () => {
                 state.deletedPdfImages[pic.id] = { ...(state.deletedPdfImages[pic.id] || pic) };
                 state.lastRemovedPic = { ...state.deletedPdfImages[pic.id] };
                 state.pdfPicMode = false;
@@ -3291,28 +3590,51 @@
                 pushHistory();
                 el.imgFileInput.click();
               });
-              bar.appendChild(replaceBtn);
 
-              // 3. Clone BG (live same-size draggable patch box -> confirm with ✓)
-              const bgBtn = document.createElement('button');
-              bgBtn.type = 'button';
-              bgBtn.className = 'pic-inline-btn btn-bg';
-              bgBtn.title = isPatched ? 'Change cloned background patch' : 'Clone background from anywhere on PDF';
-              bgBtn.textContent = isPatched ? '⊞ Change BG' : '⊞ BG';
-              bgBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
+              if (isQrPic) {
+                addCapBtn(topRow, 'cap-qr', '✎ Edit QR', 'Edit QR code text / URL', () => {
+                  let targetQr = matchedQr;
+                  if (!targetQr) {
+                    targetQr = {
+                      id: `qr_img_${pageObj.pageNum}_${pic.id}`,
+                      index: state.qrCodes.length + 1,
+                      pageNum: pageObj.pageNum,
+                      xPt: pic.xPt,
+                      yTopPt: pic.yTopPt,
+                      widthPt: pic.widthPt,
+                      heightPt: pic.heightPt,
+                      data: pic.qrData || '',
+                      origData: pic.qrData || '',
+                      bgColor: pic.bgColor || '#ffffff',
+                      status: 'active',
+                      replacementDataUrl: null,
+                    };
+                    state.qrCodes.push(targetQr);
+                  }
+                  editingQrId = targetQr.id;
+                  state.selectedQrId = targetQr.id;
+                  if (qrEditTitle) qrEditTitle.textContent = `Edit QR #${targetQr.index} Content`;
+                  if (qrEditInput) qrEditInput.value = targetQr.data || '';
+                  if (qrEditModal) qrEditModal.classList.remove('hidden');
+                  setTimeout(() => qrEditInput && qrEditInput.focus(), 40);
+                });
+              }
+
+              // Lock ("Don't Select") so text above this image can be selected freely!
+              addCapBtn(topRow, 'cap-lock', '🔒 Lock', 'Ignore this image so you can select text above it', () => {
+                state.lockedPdfImages[pic.id] = true;
+                state.activePdfPicId = null;
+                syncLockPicsMenuLabel();
+                rerenderAllOverlays();
+                showToast('Image locked — tap text freely (unlock anytime in Image menu)');
+              });
+
+              // Bottom Row: BG / Change BG · Clone · Remove / Restore
+              addCapBtn(botRow, 'cap-bg', isPatched ? '⊞ Change BG' : '⊞ BG', 'Clone background from anywhere on PDF', () => {
                 startClonePatchForPic(pic);
               });
-              bar.appendChild(bgBtn);
 
-              // 4. Clone Photo (duplicate the main PDF photo into a movable/resizable copy!)
-              const clonePhotoBtn = document.createElement('button');
-              clonePhotoBtn.type = 'button';
-              clonePhotoBtn.className = 'pic-inline-btn btn-clone';
-              clonePhotoBtn.title = 'Clone (duplicate) this photo anywhere on PDF';
-              clonePhotoBtn.textContent = '❏ Clone';
-              clonePhotoBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
+              addCapBtn(botRow, 'cap-clone', '❏ Clone', 'Duplicate this photo anywhere on PDF', () => {
                 const dataUrl = cropOriginalPdfPic(pageObj, pic);
                 const newId = `ov_${state.nextId++}`;
                 const offsetX = Math.min(pageObj.widthPt - pic.widthPt, pic.xPt + 18);
@@ -3337,30 +3659,28 @@
                 pushHistory();
                 showToast('Photo cloned! Drag to place anywhere or resize from corner');
               });
-              bar.appendChild(clonePhotoBtn);
 
-              // 5. Remove / Restore
-              const delBtn = document.createElement('button');
-              delBtn.type = 'button';
-              delBtn.className = 'pic-inline-btn ' + (isDel ? 'btn-restore' : 'btn-remove');
-              delBtn.title = isDel ? 'Restore original picture' : 'Remove picture from PDF';
-              delBtn.textContent = isDel ? '↩' : '×';
-              delBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
-                if (state.deletedPdfImages[pic.id]) {
-                  delete state.deletedPdfImages[pic.id];
-                  showToast('Original picture restored');
-                } else {
-                  state.deletedPdfImages[pic.id] = { ...pic };
-                  state.lastRemovedPic = { ...pic };
-                  showToast('Picture removed — tap ⊞ BG to clone background or ⇄ Replace');
+              addCapBtn(
+                botRow,
+                isDel ? 'cap-restore' : 'cap-remove',
+                isDel ? '↩ Restore' : '× Remove',
+                isDel ? 'Restore original picture' : 'Remove picture from PDF',
+                () => {
+                  if (state.deletedPdfImages[pic.id]) {
+                    delete state.deletedPdfImages[pic.id];
+                    showToast('Original picture restored');
+                  } else {
+                    state.deletedPdfImages[pic.id] = { ...pic };
+                    state.lastRemovedPic = { ...pic };
+                    showToast('Picture removed — tap ⊞ BG to clone background or ⇄ Replace');
+                  }
+                  rerenderAllOverlays();
+                  pushHistory();
                 }
-                rerenderAllOverlays();
-                pushHistory();
-              });
-              bar.appendChild(delBtn);
+              );
 
-              pbox.appendChild(bar);
+              pbox.appendChild(topRow);
+              pbox.appendChild(botRow);
             }
 
             overlayEl.appendChild(pbox);
@@ -3464,10 +3784,9 @@
             }
             state.clonePatchTarget = null;
             state.clonePatchBackup = null;
-            // Return smoothly to in-PDF Edit Pictures mode so user can edit other pictures or Change BG anytime!
-            state.pdfPicMode = true;
+            // Keep this picture selected with its around-the-box icons ready (and user can directly tap any other picture on the PDF!)
             state.activePdfPicId = target.id;
-            if (imageMenuBtn) imageMenuBtn.classList.add('active');
+            if (!state.pdfPicMode && imageMenuBtn) imageMenuBtn.classList.remove('active');
             rerenderAllOverlays();
             pushHistory();
             showToast('BG patched! Tap any other image to edit or Change BG anytime');
@@ -3503,6 +3822,161 @@
             isDraggingSample = false;
           });
           overlayEl.appendChild(capLayer);
+        }
+
+        // Interactive Manual QR Drag-Box Layer (touch-safe, never blocked by text spans, confirm with ✓)
+        if (state.qrManualMode) {
+          const qrCap = document.createElement('div');
+          qrCap.className = 'qr-manual-capture-layer';
+          const qrBox = document.createElement('div');
+          qrBox.className = 'qr-manual-box';
+          qrBox.style.display = 'none';
+
+          const qrConfirmBar = document.createElement('div');
+          qrConfirmBar.className = 'clone-confirm-bar';
+          qrConfirmBar.style.display = 'none';
+          const qrHint = document.createElement('span');
+          qrHint.className = 'clone-confirm-hint';
+          qrHint.textContent = 'QR Box · Tap ✓';
+          const qrOkBtn = document.createElement('button');
+          qrOkBtn.type = 'button';
+          qrOkBtn.className = 'clone-confirm-btn apply-btn';
+          qrOkBtn.title = 'Select this QR region';
+          qrOkBtn.textContent = '✓';
+          const qrCancelBtn = document.createElement('button');
+          qrCancelBtn.type = 'button';
+          qrCancelBtn.className = 'clone-confirm-btn cancel-btn';
+          qrCancelBtn.title = 'Cancel';
+          qrCancelBtn.textContent = '×';
+          qrConfirmBar.appendChild(qrHint);
+          qrConfirmBar.appendChild(qrOkBtn);
+          qrConfirmBar.appendChild(qrCancelBtn);
+          qrBox.appendChild(qrConfirmBar);
+          qrCap.appendChild(qrBox);
+
+          let dragging = false;
+          let sx = 0, sy = 0, cx = 0, cy = 0;
+          let drawnRect = null;
+
+          const updateQrBox = () => {
+            const bx = Math.min(sx, cx);
+            const by = Math.min(sy, cy);
+            const bw = Math.abs(cx - sx);
+            const bh = Math.abs(cy - sy);
+            qrBox.style.display = 'block';
+            qrBox.style.left = `${bx}px`;
+            qrBox.style.top = `${by}px`;
+            qrBox.style.width = `${bw}px`;
+            qrBox.style.height = `${bh}px`;
+            qrConfirmBar.classList.toggle('bar-below', by < 44);
+            drawnRect = { bx, by, bw, bh };
+          };
+
+          qrConfirmBar.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+          qrOkBtn.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+          qrCancelBtn.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+
+          qrOkBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            if (!drawnRect || drawnRect.bw < 14 || drawnRect.bh < 14) {
+              showToast('Drag a larger box around the QR code first');
+              return;
+            }
+            const { bx, by, bw, bh } = drawnRect;
+            const xPt = bx / s, yTopPt = by / s, widthPt = bw / s, heightPt = bh / s;
+            let decoded = '';
+            try {
+              if (window.jsQR) {
+                const pad = 20;
+                const cropW = Math.max(220, Math.round(bw * pageObj.dpr * 2));
+                const cropH = Math.max(220, Math.round(bh * pageObj.dpr * 2));
+                const c = document.createElement('canvas');
+                c.width = cropW + pad * 2;
+                c.height = cropH + pad * 2;
+                const cctx = c.getContext('2d', { willReadFrequently: true });
+                cctx.fillStyle = '#ffffff';
+                cctx.fillRect(0, 0, c.width, c.height);
+                cctx.imageSmoothingEnabled = false;
+                cctx.drawImage(pageObj.canvas, bx * pageObj.dpr, by * pageObj.dpr, bw * pageObj.dpr, bh * pageObj.dpr, pad, pad, cropW, cropH);
+                const res = window.jsQR(cctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
+                if (res && res.data) decoded = res.data;
+              }
+            } catch {}
+            const bgColor = sampleQrBgHex(pageObj.canvas, bx * pageObj.dpr, by * pageObj.dpr, bw * pageObj.dpr, bh * pageObj.dpr);
+            const newQr = {
+              id: `qr_manual_${Date.now()}`,
+              index: state.qrCodes.length + 1,
+              pageNum: pageObj.pageNum,
+              xPt, yTopPt, widthPt, heightPt,
+              data: decoded,
+              origData: decoded,
+              bgColor,
+              status: 'active',
+              replacementDataUrl: null,
+            };
+            state.qrCodes.push(newQr);
+            state.selectedQrId = newQr.id;
+            state.qrManualMode = false;
+            const manualBtn = document.getElementById('qrManualSelectBtn');
+            if (manualBtn) manualBtn.classList.remove('ring-2', 'ring-indigo-500');
+            if (qrPanel && state.qrPanelOpen) qrPanel.classList.remove('hidden');
+            rerenderAllOverlays();
+            renderQrPanel();
+            showToast(decoded ? `QR #${newQr.index} detected!` : `QR #${newQr.index} region selected — edit or remove it`);
+          });
+
+          qrCancelBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            state.qrManualMode = false;
+            const manualBtn = document.getElementById('qrManualSelectBtn');
+            if (manualBtn) manualBtn.classList.remove('ring-2', 'ring-indigo-500');
+            if (qrPanel && state.qrPanelOpen) qrPanel.classList.remove('hidden');
+            rerenderAllOverlays();
+            showToast('Manual QR selection cancelled');
+          });
+
+          qrCap.addEventListener('pointerdown', (ev) => {
+            if (ev.target.closest('.clone-confirm-bar')) return;
+            ev.stopPropagation();
+            ev.preventDefault();
+            dragging = true;
+            qrConfirmBar.style.display = 'none';
+            try { qrCap.setPointerCapture(ev.pointerId); } catch {}
+            const rect = qrCap.getBoundingClientRect();
+            sx = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+            sy = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+            cx = sx;
+            cy = sy;
+            updateQrBox();
+          });
+          qrCap.addEventListener('pointermove', (ev) => {
+            if (!dragging) return;
+            ev.stopPropagation();
+            const rect = qrCap.getBoundingClientRect();
+            cx = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+            cy = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+            updateQrBox();
+          });
+          qrCap.addEventListener('pointerup', (ev) => {
+            if (!dragging) return;
+            ev.stopPropagation();
+            dragging = false;
+            try { qrCap.releasePointerCapture(ev.pointerId); } catch {}
+            const rect = qrCap.getBoundingClientRect();
+            cx = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+            cy = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+            updateQrBox();
+            if (drawnRect && drawnRect.bw >= 14 && drawnRect.bh >= 14) {
+              qrConfirmBar.style.display = 'flex';
+            } else {
+              qrBox.style.display = 'none';
+              drawnRect = null;
+            }
+          });
+          qrCap.addEventListener('pointercancel', () => { dragging = false; });
+          overlayEl.appendChild(qrCap);
         }
 
         // Render QR Code removals, replacements & interactive highlights
@@ -3560,79 +4034,10 @@
           const startY = ev.clientY - rect.top;
           const s = state.scale;
 
-          if (state.qrManualMode) {
-            ev.preventDefault();
-            const preview = document.createElement('div');
-            preview.style.position = 'absolute';
-            preview.style.left = `${startX}px`;
-            preview.style.top = `${startY}px`;
-            preview.style.border = '2px dashed #4f46e5';
-            preview.style.background = 'rgba(99, 102, 241, 0.16)';
-            preview.style.borderRadius = '6px';
-            preview.style.zIndex = '40';
-            preview.style.pointerEvents = 'none';
-            overlayEl.appendChild(preview);
-            let curX = startX, curY = startY;
-            const onMove = (me) => {
-              curX = Math.max(0, Math.min(rect.width, me.clientX - rect.left));
-              curY = Math.max(0, Math.min(rect.height, me.clientY - rect.top));
-              preview.style.left = `${Math.min(startX, curX)}px`;
-              preview.style.top = `${Math.min(startY, curY)}px`;
-              preview.style.width = `${Math.abs(curX - startX)}px`;
-              preview.style.height = `${Math.abs(curY - startY)}px`;
-            };
-            const onUp = () => {
-              window.removeEventListener('pointermove', onMove);
-              window.removeEventListener('pointerup', onUp);
-              preview.remove();
-              const bx = Math.min(startX, curX), by = Math.min(startY, curY);
-              const bw = Math.abs(curX - startX), bh = Math.abs(curY - startY);
-              state.qrManualMode = false;
-              const manualBtn = document.getElementById('qrManualSelectBtn');
-              if (manualBtn) manualBtn.classList.remove('ring-2', 'ring-indigo-500');
-              if (bw < 14 || bh < 14) return;
-              const xPt = bx / s, yTopPt = by / s, widthPt = bw / s, heightPt = bh / s;
-              let decoded = '';
-              try {
-                if (window.jsQR) {
-                  const pad = 20;
-                  const cropW = Math.max(220, Math.round(bw * pageObj.dpr * 2));
-                  const cropH = Math.max(220, Math.round(bh * pageObj.dpr * 2));
-                  const c = document.createElement('canvas');
-                  c.width = cropW + pad * 2; c.height = cropH + pad * 2;
-                  const cctx = c.getContext('2d', { willReadFrequently: true });
-                  cctx.fillStyle = '#ffffff'; cctx.fillRect(0, 0, c.width, c.height);
-                  cctx.imageSmoothingEnabled = false;
-                  cctx.drawImage(pageObj.canvas, bx * pageObj.dpr, by * pageObj.dpr, bw * pageObj.dpr, bh * pageObj.dpr, pad, pad, cropW, cropH);
-                  const res = window.jsQR(cctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
-                  if (res && res.data) decoded = res.data;
-                }
-              } catch {}
-              const bgColor = sampleQrBgHex(pageObj.canvas, bx * pageObj.dpr, by * pageObj.dpr, bw * pageObj.dpr, bh * pageObj.dpr);
-              const newQr = {
-                id: `qr_manual_${Date.now()}`,
-                index: state.qrCodes.length + 1,
-                pageNum,
-                origData: decoded,
-                data: decoded,
-                xPt, yTopPt, widthPt, heightPt,
-                bgColor,
-                status: 'active',
-                replacementDataUrl: null,
-              };
-              state.qrCodes.push(newQr);
-              state.selectedQrId = newQr.id;
-              rerenderAllOverlays();
-              renderQrPanel();
-              showToast(decoded ? `Selected QR #${newQr.index} (decoded)` : `Selected QR #${newQr.index} — ready to remove or edit`);
-            };
-            window.addEventListener('pointermove', onMove);
-            window.addEventListener('pointerup', onUp);
-            return;
-          }
           if (state.tool === 'text') {
-            if (state.selected) {
+            if (state.selected || state.activePdfPicId) {
               state.selected = null;
+              state.activePdfPicId = null;
               state.editingTextId = null;
               setKeyboardMode(false);
               rerenderAllOverlays();
@@ -5548,7 +5953,12 @@
           qrManualSelectBtn.classList.toggle('ring-2', state.qrManualMode);
           qrManualSelectBtn.classList.toggle('ring-indigo-500', state.qrManualMode);
           if (state.qrManualMode) {
-            showToast('Drag a box over any QR code on the page');
+            if (qrPanel) qrPanel.classList.add('hidden');
+            rerenderAllOverlays();
+            showToast('Drag a box over any QR code, then tap ✓ to confirm');
+          } else {
+            if (qrPanel && state.qrPanelOpen) qrPanel.classList.remove('hidden');
+            rerenderAllOverlays();
           }
         });
       }
