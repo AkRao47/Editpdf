@@ -672,21 +672,28 @@
       white-space: pre;
     }
     .overlay-item { position: absolute; cursor: pointer; z-index: 15; will-change: transform; }
+    .overlay-item.is-selected { touch-action: none; }
     .resize-handle {
       position: absolute;
-      width: 12px;
-      height: 12px;
-      background: #ffffff;
-      border: 2px solid #2563eb;
-      border-radius: 3px;
-      right: -6px;
-      bottom: -6px;
+      width: 28px;
+      height: 28px;
+      background: #2563eb;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 9999px;
+      right: -14px;
+      bottom: -14px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.38);
       cursor: nwse-resize;
       touch-action: none;
       display: none;
-      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      z-index: 46;
+      transition: transform 0.14s ease;
     }
-    .overlay-item.is-selected .resize-handle { display: block; }
+    .resize-handle:active { transform: scale(1.12); }
+    .overlay-item.is-selected .resize-handle { display: flex; }
     /* Lowered circular thumb-drag handle with thin connector stem so finger never blocks the text */
     .canva-move-handle {
       position: absolute;
@@ -1197,6 +1204,19 @@
           <i data-lucide="crop" class="w-3.5 h-3.5"></i>
           <span>Select QR Manually (Drag Box)</span>
         </button>
+      </div>
+
+      <div id="qrScanProgress" class="hidden rounded-xl border p-2.5 mb-2.5" style="background: var(--ctrl-bg); border-color: var(--ctrl-border);">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin shrink-0" style="color: var(--accent-soft-text);"></i>
+            <span id="qrScanStatusText" class="text-[11px] font-medium truncate">Scanning for QR codes...</span>
+          </div>
+          <span id="qrScanPct" class="text-[10.5px] font-semibold shrink-0" style="color: var(--accent-soft-text);">0%</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--chrome-border);">
+          <div id="qrScanBar" class="h-full rounded-full transition-all duration-150" style="width: 0%; background: var(--save-grad);"></div>
+        </div>
       </div>
 
       <div id="qrListContainer" class="max-h-56 overflow-y-auto flex flex-col gap-1.5 pr-0.5 text-xs"></div>
@@ -2501,28 +2521,64 @@
         window.addEventListener('pointercancel', onUp);
       }
 
-      function startResizeOverlay(ev, pageObj, overlayId) {
-        ev.preventDefault(); ev.stopPropagation();
+      const RESIZE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+
+      function startResizeOverlay(ev, pageObj, overlayId, boxNode) {
+        ev.preventDefault();
+        ev.stopPropagation();
         const item = state.overlays.find((o) => o.id === overlayId);
         if (!item) return;
+        const handleEl = ev.currentTarget;
+        try { if (handleEl && handleEl.setPointerCapture) handleEl.setPointerCapture(ev.pointerId); } catch {}
+        el.floatingToolbar.classList.add('hidden');
         const startX = ev.clientX, startY = ev.clientY;
         const origW = item.widthPt, origH = item.heightPt, origY = item.yPt, s = state.scale;
-        const onMove = (mEv) => {
-          const dx = (mEv.clientX - startX) / s, dy = (mEv.clientY - startY) / s;
-          item.widthPt = Math.max(16, origW + dx);
-          const nextH = Math.max(10, origH + dy);
-          item.yPt = origY - (nextH - origH);
-          item.heightPt = nextH;
-          renderPageOverlays(pageObj);
-          positionFloatingToolbar();
+        const keepAspect = (item.type === 'image' || item.type === 'sign') && origW > 0 && origH > 0;
+        const aspect = origW / Math.max(1, origH);
+        let curW = origW, curH = origH, rafId = 0;
+
+        const applyVisual = () => {
+          rafId = 0;
+          if (boxNode) {
+            boxNode.style.width = `${curW * s}px`;
+            boxNode.style.height = `${curH * s}px`;
+          }
         };
+
+        const onMove = (mEv) => {
+          mEv.preventDefault();
+          const dx = (mEv.clientX - startX) / s;
+          const dy = (mEv.clientY - startY) / s;
+          if (keepAspect) {
+            const scaleDelta = Math.abs(dx / origW) >= Math.abs(dy / origH)
+              ? (origW + dx) / origW
+              : (origH + dy) / origH;
+            const clampedScale = Math.max(24 / Math.min(origW, origH), Math.min(6, scaleDelta));
+            curW = Math.max(24, origW * clampedScale);
+            curH = Math.max(16, curW / aspect);
+          } else {
+            curW = Math.max(16, origW + dx);
+            curH = Math.max(10, origH + dy);
+          }
+          if (!rafId) rafId = requestAnimationFrame(applyVisual);
+        };
+
         const onUp = () => {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          try { if (handleEl && handleEl.releasePointerCapture) handleEl.releasePointerCapture(ev.pointerId); } catch {}
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          item.widthPt = curW;
+          item.yPt = origY - (curH - origH);
+          item.heightPt = curH;
+          rerenderAllOverlays();
           pushHistory();
         };
-        window.addEventListener('pointermove', onMove);
+
+        window.addEventListener('pointermove', onMove, { passive: false });
         window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
       }
 
       function renderPageOverlays(pageObj) {
@@ -2764,11 +2820,13 @@
 
             const handle = document.createElement('div');
             handle.className = 'resize-handle';
-            handle.addEventListener('pointerdown', (ev) => startResizeOverlay(ev, pageObj, item.id));
+            handle.title = 'Drag to resize';
+            handle.innerHTML = RESIZE_SVG;
+            handle.addEventListener('pointerdown', (ev) => startResizeOverlay(ev, pageObj, item.id, box));
             box.appendChild(handle);
 
             box.addEventListener('pointerdown', (ev) => {
-              if (ev.target === handle || ev.target.closest('.canva-move-handle') || ev.target.closest('.overlay-delete-btn')) return;
+              if (ev.target.closest('.resize-handle') || ev.target.closest('.canva-move-handle') || ev.target.closest('.overlay-delete-btn')) return;
               ev.stopPropagation();
               if (isSelected) {
                 startSmoothDrag(ev, pageObj, 'overlay', item.id, box);
@@ -4150,20 +4208,44 @@
         }
       }
 
+      const qrScanProgress = document.getElementById('qrScanProgress');
+      const qrScanStatusText = document.getElementById('qrScanStatusText');
+      const qrScanPct = document.getElementById('qrScanPct');
+      const qrScanBar = document.getElementById('qrScanBar');
+      let qrScanningActive = false;
+
+      function updateQrScanProgress(pct, label) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        if (qrScanProgress) qrScanProgress.classList.remove('hidden');
+        if (qrScanStatusText && label) qrScanStatusText.textContent = label;
+        if (qrScanPct) qrScanPct.textContent = `${clamped}%`;
+        if (qrScanBar) qrScanBar.style.width = `${clamped}%`;
+      }
+      const nextFrameYield = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
       async function scanAllQrCodes(forceRescan = false) {
         if (!window.jsQR) {
           showToast('QR scanner library is loading...');
           return;
         }
+        if (qrScanningActive) return;
         if (state.qrCodes.length > 0 && !forceRescan) {
           rerenderAllOverlays();
           renderQrPanel();
           return;
         }
-        showToast('Scanning PDF for QR codes...');
+        qrScanningActive = true;
+        if (qrRescanBtn) qrRescanBtn.disabled = true;
+        updateQrScanProgress(5, 'Preparing high-DPI QR scan...');
+        if (qrListContainer) {
+          qrListContainer.innerHTML = '<div class="py-4 text-center text-[11px]" style="color: var(--chrome-muted);">Scanning pages at high resolution…</div>';
+        }
+        await nextFrameYield();
+        try {
         const existingMap = new Map(state.qrCodes.map((q) => [`${q.pageNum}:${Math.round(q.xPt)}:${Math.round(q.yTopPt)}`, q]));
         const found = [];
         let idxCounter = 1;
+        const totalPages = Math.max(1, state.pages.length);
 
         const addUniqueQr = (pageNum, data, xPt, yTopPt, widthPt, heightPt, bgColor) => {
           const cx = xPt + widthPt / 2, cy = yTopPt + heightPt / 2;
@@ -4220,7 +4302,12 @@
           return hits;
         };
 
-        for (const pageObj of state.pages) {
+        for (let pIdx = 0; pIdx < state.pages.length; pIdx++) {
+          const pageObj = state.pages[pIdx];
+          const basePct = (pIdx / totalPages) * 100;
+          const pageSpanPct = 100 / totalPages;
+          updateQrScanProgress(basePct + pageSpanPct * 0.12, `Scanning page ${pageObj.pageNum} of ${totalPages}...`);
+          await nextFrameYield();
           let scanCanvas = pageObj.canvas;
           // Render dedicated High-DPI offscreen canvas (~1800px wide) so small QRs on mobile screens decode accurately!
           try {
@@ -4277,7 +4364,13 @@
             }
           }
 
-          for (const [tx, ty, tw, th] of tiles) {
+          for (let tIdx = 0; tIdx < tiles.length; tIdx++) {
+            const [tx, ty, tw, th] = tiles[tIdx];
+            if (tIdx % 3 === 0) {
+              const frac = 0.28 + (tIdx / Math.max(1, tiles.length)) * 0.70;
+              updateQrScanProgress(basePct + pageSpanPct * frac, `Scanning page ${pageObj.pageNum} of ${totalPages}...`);
+              await nextFrameYield();
+            }
             const hits = runJsQrOnRegion(scanCanvas, tx, ty, tw, th, 0);
             for (const h of hits) {
               const padPt = 2;
@@ -4289,9 +4382,15 @@
             }
           }
         }
+        updateQrScanProgress(100, found.length ? `Found ${found.length} QR code${found.length > 1 ? 's' : ''}` : 'Scan complete');
         state.qrCodes = found;
         rerenderAllOverlays();
         renderQrPanel();
+        } finally {
+          qrScanningActive = false;
+          if (qrRescanBtn) qrRescanBtn.disabled = false;
+          setTimeout(() => { if (qrScanProgress && !qrScanningActive) qrScanProgress.classList.add('hidden'); }, 350);
+        }
       }
 
       function renderQrPanel() {
