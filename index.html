@@ -424,6 +424,164 @@
       border-color: #10b981;
       background: rgba(16, 185, 129, 0.08);
     }
+    .pdf-pic-box.is-replace-mode {
+      border-color: #059669;
+      background: rgba(16, 185, 129, 0.14);
+      cursor: pointer;
+    }
+    .pdf-pic-box.is-replace-mode:hover { background: rgba(16, 185, 129, 0.24); }
+    .pdf-pic-box.is-clone-pick {
+      border-color: #7c3aed;
+      background: rgba(124, 58, 237, 0.12);
+      cursor: pointer;
+    }
+    .pdf-pic-box.is-clone-pick:hover { background: rgba(124, 58, 237, 0.22); }
+    .pdf-pic-badge {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+    .pdf-pic-clone-btn {
+      position: absolute;
+      top: -11px;
+      left: -11px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #7c3aed;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 25;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+    }
+    .clone-capture-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 42;
+      cursor: crosshair;
+      touch-action: none;
+      background: rgba(124, 58, 237, 0.025);
+    }
+    .clone-sample-box {
+      position: absolute;
+      border: 2px dashed #7c3aed;
+      background: rgba(124, 58, 237, 0.10);
+      border-radius: 5px;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 4px 16px rgba(124, 58, 237, 0.28);
+    }
+    .clone-sample-box:active { cursor: grabbing; }
+    .clone-confirm-bar {
+      position: absolute;
+      left: 50%;
+      top: -38px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+      pointer-events: auto;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .clone-confirm-bar.bar-below {
+      top: auto;
+      bottom: -38px;
+    }
+    .clone-confirm-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .clone-confirm-btn:active { transform: scale(0.92); }
+    .clone-confirm-btn.apply-btn { background: #10b981; }
+    .clone-confirm-btn.cancel-btn { background: #e11d48; }
+    .clone-confirm-hint {
+      font-size: 10px;
+      font-weight: 600;
+      color: #e2e8f0;
+      padding: 0 3px;
+      pointer-events: none;
+    }
+    .pdf-pic-box.is-focused {
+      border-color: #2563eb;
+      background: rgba(37, 99, 235, 0.10);
+      z-index: 28;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+    .pic-inline-bar {
+      position: absolute;
+      left: 50%;
+      top: -40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      z-index: 45;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .pic-inline-bar.bar-below {
+      top: auto;
+      bottom: -40px;
+    }
+    .pic-inline-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.10);
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+    .pic-inline-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .pic-inline-btn:active { transform: scale(0.94); }
+    .pic-inline-btn.btn-replace { background: rgba(16, 185, 129, 0.28); color: #a7f3d0; }
+    .pic-inline-btn.btn-bg { background: rgba(124, 58, 237, 0.38); color: #ddd6fe; }
+    .pic-inline-btn.btn-clone { background: rgba(37, 99, 235, 0.34); color: #bfdbfe; }
+    .pic-inline-btn.btn-remove { background: rgba(225, 29, 72, 0.35); color: #fecdd3; }
+    .pic-inline-btn.btn-restore { background: rgba(16, 185, 129, 0.35); color: #a7f3d0; }
     .qr-highlight-box {
       position: absolute;
       border: 2px dashed #6366f1;
@@ -1126,7 +1284,7 @@
   </div>
   <div id="imageMenu" class="dropdown-menu hidden">
     <button type="button" class="dropdown-item" id="menuAddImageBtn"><i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Add New Image</button>
-    <button type="button" class="dropdown-item" id="menuRemovePdfImgsBtn"><i data-lucide="move" class="w-3.5 h-3.5 text-blue-600"></i> Move / Remove PDF Pics</button>
+    <button type="button" class="dropdown-item" id="menuRemovePdfImgsBtn"><i data-lucide="scan-search" class="w-3.5 h-3.5 text-blue-600"></i> Edit PDF Pictures</button>
   </div>
 
   <!-- Minimal Find & Replace Bar -->
@@ -1570,6 +1728,9 @@
         bgPanelOpen: false,
         singleClickMode: (() => { try { return localStorage.getItem('pdf_editor_single_click_mode') !== '0'; } catch { return true; } })(),
         pdfPicMode: false,
+        activePdfPicId: null,
+        clonePatchTarget: null,
+        clonePatchBackup: null,
         qrManualMode: false,
         edits: {},
         overlays: [],
@@ -1736,10 +1897,50 @@
       if (imageMenuBtn && imageMenu) {
         imageMenuBtn.addEventListener('click', (ev) => { ev.stopPropagation(); openPortalDropdown(imageMenuBtn, imageMenu); });
       }
+      function cancelActiveClonePatch(silent = false) {
+        if (!state.clonePatchTarget) return;
+        const tid = state.clonePatchTarget.id;
+        if (state.clonePatchBackup && state.clonePatchBackup.id === tid) {
+          if (state.clonePatchBackup.prev) {
+            state.deletedPdfImages[tid] = { ...state.clonePatchBackup.prev };
+          } else {
+            delete state.deletedPdfImages[tid];
+          }
+        }
+        state.clonePatchTarget = null;
+        state.clonePatchBackup = null;
+        state.pdfPicMode = true;
+        state.activePdfPicId = tid;
+        if (imageMenuBtn) imageMenuBtn.classList.add('active');
+        rerenderAllOverlays();
+        if (!silent) showToast('Clone BG cancelled');
+      }
+
+      function startClonePatchForPic(pic) {
+        if (!pic) return;
+        if (state.clonePatchTarget && state.clonePatchTarget.id !== pic.id) {
+          cancelActiveClonePatch(true);
+        }
+        const prevRec = state.deletedPdfImages[pic.id] ? { ...state.deletedPdfImages[pic.id] } : null;
+        state.clonePatchBackup = { id: pic.id, prev: prevRec };
+        state.deletedPdfImages[pic.id] = { ...(prevRec || pic) };
+        state.lastRemovedPic = { ...state.deletedPdfImages[pic.id] };
+        state.clonePatchTarget = { ...state.deletedPdfImages[pic.id] };
+        state.activePdfPicId = pic.id;
+        state.pdfPicMode = false;
+        if (imageMenuBtn) imageMenuBtn.classList.add('active');
+        rerenderAllOverlays();
+        showToast('Move box anywhere on PDF to live-fill BG, then tap ✓ to apply');
+      }
+
       if (menuAddImageBtn) {
         menuAddImageBtn.addEventListener('click', () => {
           closeDropdowns();
+          if (state.clonePatchTarget) cancelActiveClonePatch(true);
           state.pdfPicMode = false;
+          state.activePdfPicId = null;
+          state.clonePatchTarget = null;
+          state.clonePatchBackup = null;
           if (imageMenuBtn) imageMenuBtn.classList.remove('active');
           rerenderAllOverlays();
           el.imgFileInput.click();
@@ -1747,17 +1948,26 @@
       }
       if (menuRemovePdfImgsBtn) {
         menuRemovePdfImgsBtn.addEventListener('click', () => {
-          const nextPicMode = !state.pdfPicMode;
+          const wasActive = Boolean(state.pdfPicMode || state.clonePatchTarget);
           dismissEditorPopups({ keepPdfPics: true });
-          state.pdfPicMode = nextPicMode;
-          if (imageMenuBtn) imageMenuBtn.classList.toggle('active', state.pdfPicMode);
-          const totalPics = state.pages.reduce((acc, pg) => acc + (pg.pdfImages ? pg.pdfImages.length : 0), 0);
-          rerenderAllOverlays();
-          if (state.pdfPicMode) {
-            showToast(totalPics ? `Found ${totalPics} picture${totalPics > 1 ? 's' : ''} — tap to move/resize or × to remove` : 'No embedded pictures found');
-          } else {
-            showToast('Picture remove mode off');
+          if (wasActive) {
+            if (state.clonePatchTarget) cancelActiveClonePatch(true);
+            state.pdfPicMode = false;
+            state.activePdfPicId = null;
+            if (imageMenuBtn) imageMenuBtn.classList.remove('active');
+            rerenderAllOverlays();
+            showToast('PDF picture edit mode off');
+            return;
           }
+          const allPics = [];
+          state.pages.forEach((pg) => (pg.pdfImages || []).forEach((pic) => allPics.push(pic)));
+          state.pdfPicMode = true;
+          state.activePdfPicId = allPics.length === 1 ? allPics[0].id : null;
+          if (imageMenuBtn) imageMenuBtn.classList.add('active');
+          rerenderAllOverlays();
+          showToast(allPics.length
+            ? `Found ${allPics.length} picture${allPics.length > 1 ? 's' : ''} — tap any image for Move, Replace, Clone BG, Clone Photo or Remove`
+            : 'No embedded pictures found on this PDF');
         });
       }
       el.annotateMenuBtn.addEventListener('click', (ev) => { ev.stopPropagation(); openPortalDropdown(el.annotateMenuBtn, el.annotateMenu); });
@@ -1800,7 +2010,7 @@
 
       // History
       function pushHistory() {
-        const snap = JSON.stringify({ edits: state.edits, overlays: state.overlays });
+        const snap = JSON.stringify({ edits: state.edits, overlays: state.overlays, deletedPdfImages: state.deletedPdfImages });
         state.history = state.history.slice(0, state.historyIndex + 1);
         state.history.push(snap);
         if (state.history.length > 40) state.history.shift();
@@ -1827,6 +2037,7 @@
         const parsed = JSON.parse(state.history[idx]);
         state.edits = parsed.edits;
         state.overlays = parsed.overlays;
+        if (parsed.deletedPdfImages) state.deletedPdfImages = parsed.deletedPdfImages;
         state.selected = null;
         state.editingTextId = null;
         rerenderAllOverlays();
@@ -2191,6 +2402,9 @@
         state.lastRemovedPic = null;
         state.pageBgSettings = {};
         state.pdfPicMode = false;
+        state.activePdfPicId = null;
+        state.clonePatchTarget = null;
+        state.clonePatchBackup = null;
         state.qrManualMode = false;
         state.history = [];
         state.historyIndex = -1;
@@ -2939,89 +3153,356 @@
           overlayEl.appendChild(box);
         }
 
-        // Render Deleted Embedded PDF Pictures & Interactive Picture-Remove Overlays
+        // Helper to sample a same-size background patch from a PDF page canvas
+        const captureClonePatch = (srcPageObj, xPt, yTopPt, wPt, hPt) => {
+          const srcCanvas = srcPageObj.bgCanvas || srcPageObj.canvas;
+          if (!srcCanvas) return null;
+          const scaleX = srcCanvas.width / Math.max(1, srcPageObj.widthPt);
+          const scaleY = srcCanvas.height / Math.max(1, srcPageObj.heightPt);
+          const sw = Math.max(2, Math.min(srcCanvas.width, Math.round(wPt * scaleX)));
+          const sh = Math.max(2, Math.min(srcCanvas.height, Math.round(hPt * scaleY)));
+          const sx = Math.max(0, Math.min(srcCanvas.width - sw, Math.round(xPt * scaleX)));
+          const sy = Math.max(0, Math.min(srcCanvas.height - sh, Math.round(yTopPt * scaleY)));
+          const tmp = document.createElement('canvas');
+          tmp.width = sw;
+          tmp.height = sh;
+          tmp.getContext('2d').drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+          return tmp.toDataURL('image/png');
+        };
+
+        // Helper to crop the original PDF photo directly from the rendered PDF canvas
+        const cropOriginalPdfPic = (srcPageObj, pic) => {
+          const sx = Math.max(0, Math.floor(pic.xPt * s * srcPageObj.dpr));
+          const sy = Math.max(0, Math.floor(pic.yTopPt * s * srcPageObj.dpr));
+          const sw = Math.max(2, Math.min(srcPageObj.canvas.width - sx, Math.ceil(pic.widthPt * s * srcPageObj.dpr)));
+          const sh = Math.max(2, Math.min(srcPageObj.canvas.height - sy, Math.ceil(pic.heightPt * s * srcPageObj.dpr)));
+          const crop = document.createElement('canvas');
+          crop.width = sw;
+          crop.height = sh;
+          crop.getContext('2d').drawImage(srcPageObj.canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+          return crop.toDataURL('image/png');
+        };
+
+        // Render Deleted Embedded PDF Pictures & In-PDF Per-Image Inline Controls
         const pagePics = pageObj.pdfImages || [];
         for (const pic of pagePics) {
-          const isDel = Boolean(state.deletedPdfImages[pic.id]);
+          const delRec = state.deletedPdfImages[pic.id];
+          const isDel = Boolean(delRec);
+          const isPatched = Boolean(delRec && delRec.patchDataUrl);
           if (isDel) {
             const cover = document.createElement('div');
+            cover.dataset.picCoverId = pic.id;
             cover.style.position = 'absolute';
             cover.style.left = `${pic.xPt * s}px`;
             cover.style.top = `${pic.yTopPt * s}px`;
             cover.style.width = `${pic.widthPt * s}px`;
             cover.style.height = `${pic.heightPt * s}px`;
-            cover.style.backgroundColor = pic.bgColor || '#ffffff';
+            cover.style.backgroundColor = delRec.bgColor || pic.bgColor || '#ffffff';
+            if (delRec.patchDataUrl) {
+              cover.style.backgroundImage = `url(${delRec.patchDataUrl})`;
+              cover.style.backgroundSize = '100% 100%';
+              cover.style.backgroundRepeat = 'no-repeat';
+            }
             cover.style.zIndex = '6';
             cover.style.pointerEvents = 'none';
             overlayEl.appendChild(cover);
           }
+
           if (state.pdfPicMode) {
+            const isFocused = state.activePdfPicId === pic.id;
             const pbox = document.createElement('div');
-            pbox.className = 'pdf-pic-box' + (isDel ? ' is-deleted' : '');
+            pbox.className = 'pdf-pic-box' + (isFocused ? ' is-focused' : (isDel ? ' is-deleted' : ''));
             pbox.style.left = `${pic.xPt * s}px`;
             pbox.style.top = `${pic.yTopPt * s}px`;
             pbox.style.width = `${pic.widthPt * s}px`;
             pbox.style.height = `${pic.heightPt * s}px`;
-            pbox.style.cursor = isDel ? 'default' : 'pointer';
-            pbox.title = isDel ? 'Removed picture' : 'Tap to move or resize this picture';
-            if (!isDel) {
-              pbox.addEventListener('pointerdown', (ev) => {
-                if (ev.target.closest('.overlay-delete-btn')) return;
+            pbox.style.cursor = 'pointer';
+            pbox.title = 'Tap to show image options';
+
+            if (!isFocused) {
+              const badge = document.createElement('div');
+              badge.className = 'pdf-pic-badge';
+              badge.style.background = isPatched ? '#059669' : (isDel ? '#d97706' : 'rgba(15, 23, 42, 0.78)');
+              badge.textContent = isPatched ? 'Patched ✓ · Tap' : (isDel ? 'Removed · Tap' : 'Tap to Edit');
+              pbox.appendChild(badge);
+            }
+
+            pbox.addEventListener('click', (ev) => {
+              if (ev.target.closest('.pic-inline-bar')) return;
+              ev.stopPropagation();
+              state.activePdfPicId = pic.id;
+              rerenderAllOverlays();
+            });
+
+            if (isFocused) {
+              const bar = document.createElement('div');
+              bar.className = 'pic-inline-bar' + ((pic.yTopPt * s) < 46 ? ' bar-below' : '');
+              bar.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+
+              // 1. Move (lift original PDF photo into movable/resizable layer)
+              if (!isDel) {
+                const moveBtn = document.createElement('button');
+                moveBtn.type = 'button';
+                moveBtn.className = 'pic-inline-btn';
+                moveBtn.title = 'Move / Resize this photo';
+                moveBtn.textContent = '✥ Move';
+                moveBtn.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  const dataUrl = cropOriginalPdfPic(pageObj, pic);
+                  state.deletedPdfImages[pic.id] = { ...pic };
+                  const newId = `ov_${state.nextId++}`;
+                  state.overlays.push({
+                    id: newId,
+                    type: 'image',
+                    pageNum: pageObj.pageNum,
+                    xPt: pic.xPt,
+                    yPt: pageObj.heightPt - pic.yTopPt - pic.heightPt,
+                    widthPt: pic.widthPt,
+                    heightPt: pic.heightPt,
+                    dataUrl,
+                    fromPdfPicId: pic.id,
+                  });
+                  state.pdfPicMode = false;
+                  state.activePdfPicId = null;
+                  if (imageMenuBtn) imageMenuBtn.classList.remove('active');
+                  state.selected = { kind: 'overlay', id: newId };
+                  state.editingTextId = null;
+                  rerenderAllOverlays();
+                  pushHistory();
+                  showToast('Photo ready — drag to move or use corner icon to resize');
+                });
+                bar.appendChild(moveBtn);
+              }
+
+              // 2. Replace (remove & pick new image into exact spot)
+              const replaceBtn = document.createElement('button');
+              replaceBtn.type = 'button';
+              replaceBtn.className = 'pic-inline-btn btn-replace';
+              replaceBtn.title = 'Replace with a new photo';
+              replaceBtn.textContent = '⇄ Replace';
+              replaceBtn.addEventListener('click', (ev) => {
                 ev.stopPropagation();
-                // Lift existing PDF photo into a movable, resizable image overlay!
-                const sx = Math.max(0, Math.floor(pic.xPt * s * pageObj.dpr));
-                const sy = Math.max(0, Math.floor(pic.yTopPt * s * pageObj.dpr));
-                const sw = Math.max(2, Math.min(pageObj.canvas.width - sx, Math.ceil(pic.widthPt * s * pageObj.dpr)));
-                const sh = Math.max(2, Math.min(pageObj.canvas.height - sy, Math.ceil(pic.heightPt * s * pageObj.dpr)));
-                const crop = document.createElement('canvas');
-                crop.width = sw;
-                crop.height = sh;
-                crop.getContext('2d').drawImage(pageObj.canvas, sx, sy, sw, sh, 0, 0, sw, sh);
-                const dataUrl = crop.toDataURL('image/png');
-                state.deletedPdfImages[pic.id] = { ...pic };
+                state.deletedPdfImages[pic.id] = { ...(state.deletedPdfImages[pic.id] || pic) };
+                state.lastRemovedPic = { ...state.deletedPdfImages[pic.id] };
+                state.pdfPicMode = false;
+                state.activePdfPicId = null;
+                if (imageMenuBtn) imageMenuBtn.classList.remove('active');
+                rerenderAllOverlays();
+                pushHistory();
+                el.imgFileInput.click();
+              });
+              bar.appendChild(replaceBtn);
+
+              // 3. Clone BG (live same-size draggable patch box -> confirm with ✓)
+              const bgBtn = document.createElement('button');
+              bgBtn.type = 'button';
+              bgBtn.className = 'pic-inline-btn btn-bg';
+              bgBtn.title = isPatched ? 'Change cloned background patch' : 'Clone background from anywhere on PDF';
+              bgBtn.textContent = isPatched ? '⊞ Change BG' : '⊞ BG';
+              bgBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                startClonePatchForPic(pic);
+              });
+              bar.appendChild(bgBtn);
+
+              // 4. Clone Photo (duplicate the main PDF photo into a movable/resizable copy!)
+              const clonePhotoBtn = document.createElement('button');
+              clonePhotoBtn.type = 'button';
+              clonePhotoBtn.className = 'pic-inline-btn btn-clone';
+              clonePhotoBtn.title = 'Clone (duplicate) this photo anywhere on PDF';
+              clonePhotoBtn.textContent = '❏ Clone';
+              clonePhotoBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                const dataUrl = cropOriginalPdfPic(pageObj, pic);
                 const newId = `ov_${state.nextId++}`;
+                const offsetX = Math.min(pageObj.widthPt - pic.widthPt, pic.xPt + 18);
+                const origYBottom = pageObj.heightPt - pic.yTopPt - pic.heightPt;
+                const offsetY = Math.max(8, origYBottom - 18);
                 state.overlays.push({
                   id: newId,
                   type: 'image',
                   pageNum: pageObj.pageNum,
-                  xPt: pic.xPt,
-                  yPt: pageObj.heightPt - pic.yTopPt - pic.heightPt,
+                  xPt: Math.max(4, offsetX),
+                  yPt: offsetY,
                   widthPt: pic.widthPt,
                   heightPt: pic.heightPt,
                   dataUrl,
-                  fromPdfPicId: pic.id,
                 });
                 state.pdfPicMode = false;
+                state.activePdfPicId = null;
                 if (imageMenuBtn) imageMenuBtn.classList.remove('active');
                 state.selected = { kind: 'overlay', id: newId };
                 state.editingTextId = null;
                 rerenderAllOverlays();
                 pushHistory();
-                showToast('Photo ready — drag to move or use corner icon to resize');
+                showToast('Photo cloned! Drag to place anywhere or resize from corner');
               });
+              bar.appendChild(clonePhotoBtn);
+
+              // 5. Remove / Restore
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'pic-inline-btn ' + (isDel ? 'btn-restore' : 'btn-remove');
+              delBtn.title = isDel ? 'Restore original picture' : 'Remove picture from PDF';
+              delBtn.textContent = isDel ? '↩' : '×';
+              delBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                if (state.deletedPdfImages[pic.id]) {
+                  delete state.deletedPdfImages[pic.id];
+                  showToast('Original picture restored');
+                } else {
+                  state.deletedPdfImages[pic.id] = { ...pic };
+                  state.lastRemovedPic = { ...pic };
+                  showToast('Picture removed — tap ⊞ BG to clone background or ⇄ Replace');
+                }
+                rerenderAllOverlays();
+                pushHistory();
+              });
+              bar.appendChild(delBtn);
+
+              pbox.appendChild(bar);
             }
-            const actBtn = document.createElement('button');
-            actBtn.type = 'button';
-            actBtn.className = 'overlay-delete-btn';
-            actBtn.style.background = isDel ? '#10b981' : '#e11d48';
-            actBtn.title = isDel ? 'Restore picture' : 'Remove picture from PDF';
-            actBtn.textContent = isDel ? '↩' : '×';
-            actBtn.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); ev.preventDefault(); });
-            actBtn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              if (state.deletedPdfImages[pic.id]) {
-                delete state.deletedPdfImages[pic.id];
-                showToast('Picture restored');
-              } else {
-                state.deletedPdfImages[pic.id] = { ...pic };
-                state.lastRemovedPic = { ...pic };
-                showToast('Picture removed — add a new image to replace it');
-              }
-              rerenderAllOverlays();
-            });
-            pbox.appendChild(actBtn);
+
             overlayEl.appendChild(pbox);
           }
+        }
+
+        // Interactive Same-Size Live Clone Background Patch Layer (Position freely -> Confirm with ✓)
+        if (state.clonePatchTarget) {
+          const target = state.clonePatchTarget;
+          const capLayer = document.createElement('div');
+          capLayer.className = 'clone-capture-layer';
+          const boxWpx = Math.max(16, target.widthPt * s);
+          const boxHpx = Math.max(16, target.heightPt * s);
+          const pageWpx = pageObj.widthPt * s;
+          const pageHpx = pageObj.heightPt * s;
+
+          const sampleBox = document.createElement('div');
+          sampleBox.className = 'clone-sample-box';
+          sampleBox.style.width = `${boxWpx}px`;
+          sampleBox.style.height = `${boxHpx}px`;
+
+          const confirmBar = document.createElement('div');
+          confirmBar.className = 'clone-confirm-bar';
+          const hintSpan = document.createElement('span');
+          hintSpan.className = 'clone-confirm-hint';
+          hintSpan.textContent = 'Move · Tap ✓';
+          const applyBtn = document.createElement('button');
+          applyBtn.type = 'button';
+          applyBtn.className = 'clone-confirm-btn apply-btn';
+          applyBtn.title = 'Apply this cloned background';
+          applyBtn.textContent = '✓';
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'clone-confirm-btn cancel-btn';
+          cancelBtn.title = 'Cancel';
+          cancelBtn.textContent = '×';
+          confirmBar.appendChild(hintSpan);
+          confirmBar.appendChild(applyBtn);
+          confirmBar.appendChild(cancelBtn);
+          sampleBox.appendChild(confirmBar);
+          capLayer.appendChild(sampleBox);
+
+          let lastLiveTs = 0;
+          let currentSampleCoords = null;
+          let isDraggingSample = false;
+
+          const positionSampleBox = (leftPxRaw, topPxRaw, forceLive = false) => {
+            const leftPx = Math.max(0, Math.min(Math.max(0, pageWpx - boxWpx), leftPxRaw));
+            const topPx = Math.max(0, Math.min(Math.max(0, pageHpx - boxHpx), topPxRaw));
+            sampleBox.style.display = 'block';
+            sampleBox.style.left = `${leftPx}px`;
+            sampleBox.style.top = `${topPx}px`;
+            confirmBar.classList.toggle('bar-below', topPx < 44);
+            currentSampleCoords = { xPt: leftPx / s, yTopPt: topPx / s };
+            const now = performance.now();
+            if (!forceLive && now - lastLiveTs < 40) return;
+            lastLiveTs = now;
+            const patchUrl = captureClonePatch(pageObj, currentSampleCoords.xPt, currentSampleCoords.yTopPt, target.widthPt, target.heightPt);
+            if (patchUrl) {
+              const coverEl = document.querySelector(`[data-pic-cover-id="${target.id}"]`);
+              if (coverEl) {
+                coverEl.style.backgroundImage = `url(${patchUrl})`;
+                coverEl.style.backgroundSize = '100% 100%';
+                coverEl.style.backgroundRepeat = 'no-repeat';
+              }
+            }
+          };
+
+          if (pageObj.pageNum === target.pageNum) {
+            const initLeft = (target.xPt + target.widthPt + 12) * s + boxWpx <= pageWpx
+              ? (target.xPt + target.widthPt + 12) * s
+              : Math.max(4, (target.xPt - target.widthPt - 12) * s);
+            const initTop = Math.min(Math.max(4, target.yTopPt * s), Math.max(4, pageHpx - boxHpx - 4));
+            positionSampleBox(initLeft, initTop, true);
+          } else {
+            sampleBox.style.display = 'none';
+          }
+
+          const moveToPointer = (ev, forceLive = false) => {
+            const rect = capLayer.getBoundingClientRect();
+            const cx = ev.clientX - rect.left;
+            const cy = ev.clientY - rect.top;
+            positionSampleBox(cx - boxWpx / 2, cy - boxHpx / 2, forceLive);
+          };
+
+          confirmBar.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+          applyBtn.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+          cancelBtn.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+
+          applyBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            if (!currentSampleCoords) return;
+            const finalPatchUrl = captureClonePatch(pageObj, currentSampleCoords.xPt, currentSampleCoords.yTopPt, target.widthPt, target.heightPt);
+            if (finalPatchUrl) {
+              state.deletedPdfImages[target.id] = {
+                ...(state.deletedPdfImages[target.id] || target),
+                patchDataUrl: finalPatchUrl,
+              };
+              state.lastRemovedPic = { ...state.deletedPdfImages[target.id] };
+            }
+            state.clonePatchTarget = null;
+            state.clonePatchBackup = null;
+            // Return smoothly to in-PDF Edit Pictures mode so user can edit other pictures or Change BG anytime!
+            state.pdfPicMode = true;
+            state.activePdfPicId = target.id;
+            if (imageMenuBtn) imageMenuBtn.classList.add('active');
+            rerenderAllOverlays();
+            pushHistory();
+            showToast('BG patched! Tap any other image to edit or Change BG anytime');
+          });
+
+          cancelBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            cancelActiveClonePatch(false);
+          });
+
+          capLayer.addEventListener('pointerdown', (ev) => {
+            if (ev.target.closest('.clone-confirm-bar')) return;
+            ev.stopPropagation();
+            ev.preventDefault();
+            isDraggingSample = true;
+            try { capLayer.setPointerCapture(ev.pointerId); } catch {}
+            moveToPointer(ev, true);
+          });
+          capLayer.addEventListener('pointermove', (ev) => {
+            if (!isDraggingSample) return;
+            ev.stopPropagation();
+            moveToPointer(ev, false);
+          });
+          capLayer.addEventListener('pointerup', (ev) => {
+            if (!isDraggingSample) return;
+            ev.stopPropagation();
+            isDraggingSample = false;
+            try { capLayer.releasePointerCapture(ev.pointerId); } catch {}
+            moveToPointer(ev, true);
+          });
+          capLayer.addEventListener('pointercancel', () => {
+            isDraggingSample = false;
+          });
+          overlayEl.appendChild(capLayer);
         }
 
         // Render QR Code removals, replacements & interactive highlights
@@ -3472,7 +3953,11 @@
       // Tool Ribbon switching
       function setTool(tool) {
         closeDropdowns();
+        if (state.clonePatchTarget) cancelActiveClonePatch(true);
         state.pdfPicMode = false;
+        state.activePdfPicId = null;
+        state.clonePatchTarget = null;
+        state.clonePatchBackup = null;
         state.qrManualMode = false;
         if (state.qrPanelOpen) {
           state.qrPanelOpen = false;
@@ -3670,6 +4155,9 @@
               yPt = (targetPage.heightPt - heightPt) / 2;
             }
             state.pdfPicMode = false;
+            state.activePdfPicId = null;
+            state.clonePatchTarget = null;
+            state.clonePatchBackup = null;
             if (imageMenuBtn) imageMenuBtn.classList.remove('active');
             const id = `ov_${state.nextId++}`;
             state.overlays.push({ id, type: 'image', pageNum: targetPage.pageNum, xPt, yPt, widthPt, heightPt, dataUrl });
@@ -4100,19 +4588,30 @@
                 await drawTextSafe(pdfDoc, page, edit.text, { x: edit.xPt, y: edit.yPt, size: edit.fontSize, fontFamily: edit.fontFamily, bold: edit.bold, italic: edit.italic, underline: edit.underline, color: edit.color }, fontMap);
               }
             }
-            // Apply deleted embedded PDF pictures
+            // Apply deleted embedded PDF pictures (using cloned background patch if present)
             for (const pic of Object.values(state.deletedPdfImages || {})) {
               const page = pdfPages[pic.pageNum - 1];
               if (!page) continue;
               const pgH = page.getHeight();
               const yBottom = pgH - pic.yTopPt - pic.heightPt;
-              page.drawRectangle({
-                x: pic.xPt,
-                y: yBottom,
-                width: pic.widthPt,
-                height: pic.heightPt,
-                color: hexToPdfRgb(pic.bgColor || '#ffffff'),
-              });
+              if (pic.patchDataUrl) {
+                const patchBytes = await fetch(pic.patchDataUrl).then((r) => r.arrayBuffer());
+                const patchImg = await pdfDoc.embedPng(patchBytes);
+                page.drawImage(patchImg, {
+                  x: pic.xPt,
+                  y: yBottom,
+                  width: pic.widthPt,
+                  height: pic.heightPt,
+                });
+              } else {
+                page.drawRectangle({
+                  x: pic.xPt,
+                  y: yBottom,
+                  width: pic.widthPt,
+                  height: pic.heightPt,
+                  color: hexToPdfRgb(pic.bgColor || '#ffffff'),
+                });
+              }
             }
             // Apply QR code removals & edited replacements
             for (const qr of (state.qrCodes || [])) {
@@ -4305,8 +4804,12 @@
           if (qrPanel) qrPanel.classList.add('hidden');
           if (qrToolBtn) qrToolBtn.classList.remove('active');
         }
-        if (!keepPdfPics && state.pdfPicMode) {
+        if (!keepPdfPics && (state.pdfPicMode || state.clonePatchTarget)) {
+          if (state.clonePatchTarget) cancelActiveClonePatch(true);
           state.pdfPicMode = false;
+          state.activePdfPicId = null;
+          state.clonePatchTarget = null;
+          state.clonePatchBackup = null;
           if (imageMenuBtn) imageMenuBtn.classList.remove('active');
         }
         rerenderAllOverlays();
