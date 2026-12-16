@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PDF Editor Pro</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -15,8 +15,170 @@
     :root {
       --accent-green: #16a34a;
       --accent-blue: #2563eb;
+      --accent-primary: #0f172a;
       --snap-pink: #ec4899;
       --workspace-bg: #f1f4f9;
+      --chrome-bg: rgba(255, 255, 255, 0.96);
+      --chrome-border: rgba(203, 213, 225, 0.85);
+      --chrome-text: #0f172a;
+      --chrome-muted: #475569;
+      --ctrl-bg: #f8fafc;
+      --ctrl-border: #e2e8f0;
+      --icon-color: #334155;
+      --icon-active-bg: #0f172a;
+      --icon-active-fg: #ffffff;
+      --accent-soft-bg: #eff6ff;
+      --accent-soft-border: #bfdbfe;
+      --accent-soft-text: #2563eb;
+      --save-bg: #16a34a;
+    }
+    /* Temporary Live Theme Preview System — ALL icons & surfaces adapt per theme */
+    [data-theme="midnight"] {
+      --accent-green: #10b981;
+      --accent-blue: #38bdf8;
+      --accent-primary: #38bdf8;
+      --workspace-bg: #0b1120;
+      --chrome-bg: rgba(15, 23, 42, 0.96);
+      --chrome-border: rgba(51, 65, 85, 0.92);
+      --chrome-text: #f8fafc;
+      --chrome-muted: #94a3b8;
+      --ctrl-bg: #1e293b;
+      --ctrl-border: #334155;
+      --icon-color: #38bdf8;
+      --icon-active-bg: #38bdf8;
+      --icon-active-fg: #0f172a;
+      --accent-soft-bg: rgba(56, 189, 248, 0.16);
+      --accent-soft-border: rgba(56, 189, 248, 0.45);
+      --accent-soft-text: #38bdf8;
+      --save-bg: #10b981;
+    }
+    [data-theme="ocean"] {
+      --accent-green: #0284c7;
+      --accent-blue: #0284c7;
+      --accent-primary: #1d4ed8;
+      --workspace-bg: #e6f0ff;
+      --chrome-bg: rgba(248, 251, 255, 0.97);
+      --chrome-border: rgba(147, 197, 253, 0.85);
+      --chrome-text: #0c2340;
+      --chrome-muted: #2563eb;
+      --ctrl-bg: #eff6ff;
+      --ctrl-border: #bfdbfe;
+      --icon-color: #1d4ed8;
+      --icon-active-bg: #1d4ed8;
+      --icon-active-fg: #ffffff;
+      --accent-soft-bg: #dbeafe;
+      --accent-soft-border: #60a5fa;
+      --accent-soft-text: #1d4ed8;
+      --save-bg: #0284c7;
+    }
+    [data-theme="warm"] {
+      --accent-green: #b45309;
+      --accent-blue: #b45309;
+      --accent-primary: #9a3412;
+      --workspace-bg: #f6efe4;
+      --chrome-bg: rgba(255, 252, 246, 0.97);
+      --chrome-border: rgba(217, 185, 155, 0.85);
+      --chrome-text: #292018;
+      --chrome-muted: #78350f;
+      --ctrl-bg: #fef7ec;
+      --ctrl-border: #fed7aa;
+      --icon-color: #9a3412;
+      --icon-active-bg: #9a3412;
+      --icon-active-fg: #ffffff;
+      --accent-soft-bg: #ffedd5;
+      --accent-soft-border: #fdba74;
+      --accent-soft-text: #c2410c;
+      --save-bg: #b45309;
+    }
+    [data-theme="royal"] {
+      --accent-green: #4f46e5;
+      --accent-blue: #6366f1;
+      --accent-primary: #4338ca;
+      --workspace-bg: #f0edff;
+      --chrome-bg: rgba(252, 251, 255, 0.97);
+      --chrome-border: rgba(199, 210, 254, 0.9);
+      --chrome-text: #1e1b4b;
+      --chrome-muted: #4f46e5;
+      --ctrl-bg: #eef2ff;
+      --ctrl-border: #c7d2fe;
+      --icon-color: #4f46e5;
+      --icon-active-bg: #4f46e5;
+      --icon-active-fg: #ffffff;
+      --accent-soft-bg: #e0e7ff;
+      --accent-soft-border: #818cf8;
+      --accent-soft-text: #4338ca;
+      --save-bg: #4f46e5;
+    }
+    header, #toolRibbon, #thumbSidebar, #floatingToolbar, #zoomDock, #findBar, #themePopover, .dropdown-menu {
+      background-color: var(--chrome-bg) !important;
+      border-color: var(--chrome-border) !important;
+      color: var(--chrome-text);
+      touch-action: manipulation;
+    }
+    #workspaceScroll {
+      touch-action: pan-x pan-y;
+    }
+    /* Apply theme icon colors across ALL non-semantic buttons & controls */
+    header button:not(#applyBtn):not(#doneRenameBtn):not(.bg-slate-900),
+    #toolRibbon .ribbon-btn:not(.active),
+    #toolRibbon button:not(.active),
+    #zoomDock button:not(#themePickerBtn):not(#toggleFieldsBtn),
+    #floatingToolbar .ft-btn:not(.active):not(#fmtDeleteBtn):not(#fmtDoneBtn):not(#fmtKeyboardBtn),
+    #thumbSidebar button:not(#sidebarImportPdfBtn),
+    .dropdown-item {
+      color: var(--icon-color) !important;
+    }
+    #fileNameWrap,
+    #floatingToolbar select,
+    #floatingToolbar input[type="number"],
+    #floatingToolbar .ft-btn:not(.active):not(#fmtDeleteBtn):not(#fmtDoneBtn):not(#fmtKeyboardBtn),
+    #zoomLockBtn {
+      background-color: var(--ctrl-bg) !important;
+      border-color: var(--ctrl-border) !important;
+      color: var(--chrome-text) !important;
+    }
+    #zoomLockBtn svg,
+    #floatingToolbar .ft-btn:not(.active):not(#fmtDeleteBtn):not(#fmtDoneBtn):not(#fmtKeyboardBtn) svg {
+      color: var(--icon-color) !important;
+    }
+    #toggleFieldsBtn.fields-on {
+      background-color: var(--accent-soft-bg) !important;
+      border-color: var(--accent-soft-border) !important;
+      color: var(--accent-soft-text) !important;
+    }
+    #toggleFieldsBtn.fields-off {
+      background-color: var(--ctrl-bg) !important;
+      border-color: var(--ctrl-border) !important;
+      color: var(--chrome-muted) !important;
+    }
+    #applyBtn {
+      background-color: var(--save-bg) !important;
+      color: #ffffff !important;
+    }
+    .ribbon-btn.active,
+    .ft-btn.active,
+    #fmtKeyboardBtn,
+    #sidebarImportPdfBtn,
+    #ribbonToggleBtn.bg-slate-900 {
+      background-color: var(--icon-active-bg) !important;
+      color: var(--icon-active-fg) !important;
+      border-color: var(--icon-active-bg) !important;
+    }
+    header input,
+    #zoomLabel,
+    #pageInfo,
+    #fitWidthBtn {
+      color: var(--chrome-text) !important;
+    }
+    [data-theme="midnight"] .theme-opt span {
+      color: #e2e8f0 !important;
+    }
+    [data-theme="midnight"] .theme-opt:hover {
+      background-color: #1e293b !important;
+    }
+    body.hide-field-marks .mode-text .pdf-text-span:not(.is-selected):not(:hover) {
+      border-color: transparent !important;
+      background-color: transparent !important;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -591,18 +753,48 @@
       </div>
     </main>
 
-    <!-- Centered Responsive Floating Zoom & Lock Dock (Fits Mobile & Desktop Cleanly!) -->
+    <!-- Temporary Theme Preview Popover (Above Zoom Dock) -->
+    <div id="themePopover" class="hidden fixed left-1/2 -translate-x-1/2 bottom-16 z-50 bg-white/98 backdrop-blur border border-slate-200 rounded-2xl shadow-2xl px-2.5 py-2 flex items-center gap-2 max-w-[calc(100vw-20px)] overflow-x-auto no-scrollbar">
+      <button type="button" class="theme-opt flex flex-col items-center gap-1 px-2 py-1 rounded-xl hover:bg-slate-100 transition shrink-0" data-theme-pick="light">
+        <span class="w-6 h-6 rounded-full border-2 border-slate-300 bg-gradient-to-br from-white to-slate-200 shadow-sm"></span>
+        <span class="text-[10px] font-medium text-slate-700">Light</span>
+      </button>
+      <button type="button" class="theme-opt flex flex-col items-center gap-1 px-2 py-1 rounded-xl hover:bg-slate-100 transition shrink-0" data-theme-pick="midnight">
+        <span class="w-6 h-6 rounded-full border-2 border-sky-400 bg-gradient-to-br from-slate-900 to-slate-700 shadow-sm"></span>
+        <span class="text-[10px] font-medium text-slate-700">Dark</span>
+      </button>
+      <button type="button" class="theme-opt flex flex-col items-center gap-1 px-2 py-1 rounded-xl hover:bg-slate-100 transition shrink-0" data-theme-pick="ocean">
+        <span class="w-6 h-6 rounded-full border-2 border-blue-500 bg-gradient-to-br from-blue-100 to-blue-600 shadow-sm"></span>
+        <span class="text-[10px] font-medium text-slate-700">Ocean</span>
+      </button>
+      <button type="button" class="theme-opt flex flex-col items-center gap-1 px-2 py-1 rounded-xl hover:bg-slate-100 transition shrink-0" data-theme-pick="warm">
+        <span class="w-6 h-6 rounded-full border-2 border-amber-700 bg-gradient-to-br from-amber-50 to-stone-700 shadow-sm"></span>
+        <span class="text-[10px] font-medium text-slate-700">Warm</span>
+      </button>
+      <button type="button" class="theme-opt flex flex-col items-center gap-1 px-2 py-1 rounded-xl hover:bg-slate-100 transition shrink-0" data-theme-pick="royal">
+        <span class="w-6 h-6 rounded-full border-2 border-indigo-500 bg-gradient-to-br from-indigo-100 to-indigo-600 shadow-sm"></span>
+        <span class="text-[10px] font-medium text-slate-700">Royal</span>
+      </button>
+    </div>
+
+    <!-- Centered Responsive Floating Zoom, Lock, Field-Marks Toggle & Theme Preview Dock -->
     <div id="zoomDock">
-      <button id="zoomOutBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center font-semibold text-sm text-slate-700" title="Zoom out">−</button>
-      <span id="zoomLabel" class="font-semibold min-w-[44px] text-center text-xs text-slate-800">100%</span>
-      <button id="zoomInBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center font-semibold text-sm text-slate-700" title="Zoom in">+</button>
+      <button id="zoomOutBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-slate-100 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center font-semibold text-sm text-slate-700" title="Zoom out">−</button>
+      <span id="zoomLabel" class="font-semibold min-w-[40px] text-center text-xs text-slate-800">100%</span>
+      <button id="zoomInBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:bg-slate-100 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center font-semibold text-sm text-slate-700" title="Zoom in">+</button>
       <div class="w-px h-4 bg-slate-200 mx-0.5"></div>
-      <button id="fitWidthBtn" type="button" class="px-2.5 h-7 rounded-full hover:bg-slate-100 disabled:opacity-35 disabled:cursor-not-allowed text-xs font-medium text-slate-600" title="Fit width">Fit</button>
-      <button id="zoomLockBtn" type="button" class="w-8 h-8 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition" title="Lock zoom">
+      <button id="fitWidthBtn" type="button" class="px-2 h-7 rounded-full hover:bg-slate-100 disabled:opacity-35 disabled:cursor-not-allowed text-xs font-medium text-slate-600" title="Fit width">Fit</button>
+      <button id="zoomLockBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition" title="Lock zoom">
         <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
       </button>
+      <button id="toggleFieldsBtn" type="button" class="fields-on w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center transition" title="Show/Hide editable field boxes">
+        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+      </button>
+      <button id="themePickerBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition" title="Preview themes">
+        <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+      </button>
       <div class="w-px h-4 bg-slate-200 mx-0.5"></div>
-      <span id="pageInfo" class="font-semibold text-slate-700 text-xs px-1.5">1/1</span>
+      <span id="pageInfo" class="font-semibold text-slate-700 text-xs px-1">1/1</span>
     </div>
   </div>
 
@@ -1117,22 +1309,45 @@
         return { bgColor: cleanHex, bgPatchDataUrl: null, coverPt: null, isTrueOriginal: false };
       }
 
-      function sampleCanvasTextHex(canvas, xPx, yPx, wPx, hPx, bgHex) {
+      function sampleCanvasTextHex(canvas, xPx, yPx, wPx, hPx, bgHex, bgCanvas) {
         try {
           const ctx = canvas.getContext('2d', { willReadFrequently: true });
           const sx = Math.max(0, Math.floor(xPx)), sy = Math.max(0, Math.floor(yPx));
-          const sw = Math.max(2, Math.min(canvas.width - sx, Math.floor(wPx)));
-          const sh = Math.max(2, Math.min(canvas.height - sy, Math.floor(hPx)));
+          const sw = Math.max(2, Math.min(canvas.width - sx, Math.ceil(wPx)));
+          const sh = Math.max(2, Math.min(canvas.height - sy, Math.ceil(hPx)));
+          if (sw < 2 || sh < 2) return '#111827';
           const data = ctx.getImageData(sx, sy, sw, sh).data;
-          const bgR = parseInt(bgHex.slice(1, 3), 16), bgG = parseInt(bgHex.slice(3, 5), 16), bgB = parseInt(bgHex.slice(5, 7), 16);
-          let bestDist = -1, best = [17, 24, 39];
-          for (let i = 0; i < data.length; i += 12) {
-            const dr = data[i] - bgR, dg = data[i + 1] - bgG, db = data[i + 2] - bgB;
-            const dist = dr * dr + dg * dg + db * db;
-            if (dist > bestDist) { bestDist = dist; best = [data[i], data[i + 1], data[i + 2]]; }
+          const pixels = [];
+
+          // Best accuracy: diff canvas (with text) against bgCanvas (text-free background)
+          if (bgCanvas && bgCanvas !== canvas && bgCanvas.width === canvas.width && bgCanvas.height === canvas.height) {
+            const bgData = bgCanvas.getContext('2d', { willReadFrequently: true }).getImageData(sx, sy, sw, sh).data;
+            for (let i = 0; i < data.length; i += 4) {
+              const diff = Math.abs(data[i] - bgData[i]) + Math.abs(data[i + 1] - bgData[i + 1]) + Math.abs(data[i + 2] - bgData[i + 2]);
+              if (diff > 42) pixels.push({ r: data[i], g: data[i + 1], b: data[i + 2], d: diff });
+            }
           }
-          if (bestDist < 1200) return '#111827';
-          return '#' + best.map((n) => n.toString(16).padStart(2, '0')).join('');
+
+          // Fallback for scanned/outlined pages where bgCanvas === canvas
+          if (pixels.length < 4) {
+            const hex = (bgHex && bgHex.length === 7) ? bgHex : '#ffffff';
+            const bgR = parseInt(hex.slice(1, 3), 16), bgG = parseInt(hex.slice(3, 5), 16), bgB = parseInt(hex.slice(5, 7), 16);
+            for (let i = 0; i < data.length; i += 4) {
+              const diff = Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB);
+              if (diff > 55) pixels.push({ r: data[i], g: data[i + 1], b: data[i + 2], d: diff });
+            }
+          }
+
+          if (!pixels.length) return '#111827';
+          // Take top 30% strongest stroke core pixels to avoid anti-aliased edge blending
+          pixels.sort((a, b) => b.d - a.d);
+          const coreCount = Math.max(1, Math.min(120, Math.ceil(pixels.length * 0.30)));
+          const core = pixels.slice(0, coreCount);
+          const rs = core.map((p) => p.r).sort((a, b) => a - b);
+          const gs = core.map((p) => p.g).sort((a, b) => a - b);
+          const bs = core.map((p) => p.b).sort((a, b) => a - b);
+          const mid = Math.floor(core.length / 2);
+          return '#' + [rs[mid], gs[mid], bs[mid]].map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
         } catch { return '#111827'; }
       }
 
@@ -1196,19 +1411,83 @@
         return await pdfDoc.save();
       }
 
-      function groupTextItems(items, pageNum) {
+      function detectBoldFromDiff(canvas, bgCanvas, xPx, yPx, wPx, hPx) {
+        try {
+          if (!canvas || !bgCanvas || bgCanvas === canvas) return false;
+          const sx = Math.max(0, Math.floor(xPx));
+          const sy = Math.max(0, Math.floor(yPx));
+          const sw = Math.max(3, Math.min(canvas.width - sx, Math.ceil(wPx)));
+          const sh = Math.max(3, Math.min(canvas.height - sy, Math.ceil(hPx)));
+          if (sw < 4 || sh < 4) return false;
+          const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(sx, sy, sw, sh).data;
+          const bgData = bgCanvas.getContext('2d', { willReadFrequently: true }).getImageData(sx, sy, sw, sh).data;
+          let minX = sw, maxX = -1, minY = sh, maxY = -1, inkCount = 0;
+          for (let y = 0; y < sh; y++) {
+            const off = y * sw * 4;
+            for (let x = 0; x < sw; x++) {
+              const i = off + x * 4;
+              const diff = Math.abs(data[i] - bgData[i]) + Math.abs(data[i + 1] - bgData[i + 1]) + Math.abs(data[i + 2] - bgData[i + 2]);
+              if (diff > 45) {
+                inkCount++;
+                if (x < minX) minX = x; if (x > maxX) maxX = x;
+                if (y < minY) minY = y; if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX <= minX || maxY <= minY || inkCount < 18) return false;
+          const tightArea = (maxX - minX + 1) * (maxY - minY + 1);
+          return (inkCount / Math.max(1, tightArea)) >= 0.43;
+        } catch {
+          return false;
+        }
+      }
+
+      function mapPdfFontFamily(realName, styleFamily) {
+        const raw = `${realName || ''} ${styleFamily || ''}`.toLowerCase();
+        if (raw.includes('roboto')) return 'Roboto';
+        if (raw.includes('open sans') || raw.includes('opensans')) return 'Open Sans';
+        if (raw.includes('montserrat')) return 'Montserrat';
+        if (raw.includes('lora')) return 'Lora';
+        if (/cour|mono|consolas|menlo|fira|inconsolata|dejavusansmono/.test(raw)) return 'Courier';
+        if (/caveat|comic|script|brush|handwrit/.test(raw)) return 'Caveat';
+        // Explicitly check serif names while NEVER matching "sans-serif" as serif!
+        const withoutSansSerif = raw.replace(/sans[-\s]?serif/g, '');
+        if (/times|georgia|garamond|cambria|palatino|baskerville|merriweather|minion|bookman|caslon|didot|serif/.test(withoutSansSerif)) {
+          return 'Times';
+        }
+        return 'Helvetica';
+      }
+
+      function groupTextItems(items, styles, pdfPage, pageNum, canvas, bgCanvas, heightPt, scale, dpr) {
         const raw = [];
         for (const item of items) {
           if (!item.str || !item.str.trim()) continue;
           const [a, b, c, d, tx, ty] = item.transform;
           const fontSize = Math.max(6, Math.round(Math.hypot(c, d) * 10) / 10 || Math.hypot(a, b) || 12);
           const width = item.width > 0 ? item.width : item.str.length * fontSize * 0.52;
-          const fontName = (item.fontName || '').toLowerCase();
-          const isBold = fontName.includes('bold') || fontName.includes('bd') || fontName.includes('heavy');
-          const isItalic = fontName.includes('italic') || fontName.includes('oblique');
-          let fontFamily = 'Helvetica';
-          if (fontName.includes('times') || fontName.includes('serif') || fontName.includes('georgia')) fontFamily = 'Times';
-          else if (fontName.includes('cour') || fontName.includes('mono')) fontFamily = 'Courier';
+          const styleObj = (styles && styles[item.fontName]) || {};
+          let realFontName = '';
+          let fontObjBold = false;
+          try {
+            if (pdfPage && pdfPage.commonObjs && item.fontName && pdfPage.commonObjs.has(item.fontName)) {
+              const fObj = pdfPage.commonObjs.get(item.fontName);
+              if (fObj && fObj.name) realFontName = String(fObj.name);
+              if (fObj && fObj.bold) fontObjBold = true;
+            }
+          } catch {}
+          const metaStr = `${realFontName} ${item.fontName || ''}`.toLowerCase();
+          const hasBoldName = fontObjBold || /bold|black|heavy|semibold|demi|extrabold|ultrabold|[-,_+]bd|[-,_+]b|700|800|900/.test(metaStr);
+          const hasRegularName = /regular|normal|roman|book|light|thin|extralight|hairline/.test(metaStr);
+          let isBold = hasBoldName;
+          if (!hasBoldName && !hasRegularName && !realFontName && canvas && bgCanvas && heightPt && scale && dpr) {
+            const pxX = tx * scale * dpr;
+            const pxY = (heightPt - ty - fontSize * 0.9) * scale * dpr;
+            const pxW = width * scale * dpr;
+            const pxH = fontSize * 1.1 * scale * dpr;
+            isBold = detectBoldFromDiff(canvas, bgCanvas, pxX, pxY, pxW, pxH);
+          }
+          const isItalic = /italic|oblique|[-,_+]it/.test(metaStr);
+          const fontFamily = mapPdfFontFamily(realFontName || item.fontName, styleObj.fontFamily);
           raw.push({ str: item.str, x: tx, y: ty, width, height: fontSize, fontSize, fontFamily, bold: isBold, italic: isItalic });
         }
         raw.sort((p, q) => Math.abs(p.y - q.y) > 3 ? q.y - p.y : p.x - q.x);
@@ -1227,7 +1506,20 @@
               id: `p${pageNum}_s${merged.length}`, pageNum, text: cur.str,
               x: cur.x, y: cur.y, width: cur.width, height: cur.height,
               fontSize: cur.fontSize, fontFamily: cur.fontFamily, bold: cur.bold, italic: cur.italic,
+              color: '#111827', origColor: '#111827',
             });
+          }
+        }
+        // Sample exact original ink color for every merged span using canvas vs bgCanvas
+        if (canvas && heightPt && scale && dpr) {
+          for (const sp of merged) {
+            const pxX = sp.x * scale * dpr;
+            const pxY = (heightPt - sp.y - sp.height * 0.92) * scale * dpr;
+            const pxW = Math.max(4, sp.width * scale) * dpr;
+            const pxH = Math.max(6, sp.height * 1.14 * scale) * dpr;
+            const hex = sampleCanvasTextHex(canvas, pxX, pxY, pxW, pxH, '#ffffff', bgCanvas);
+            sp.color = hex;
+            sp.origColor = hex;
           }
         }
         return merged;
@@ -1321,7 +1613,7 @@
             el.pagesContainer.appendChild(wrapper);
 
             const textContent = await pdfPage.getTextContent();
-            const spans = groupTextItems(textContent.items, p);
+            const spans = groupTextItems(textContent.items, textContent.styles || {}, pdfPage, p, canvas, bgCanvas, unscaledVp.height, state.scale, dpr);
             const pageObj = { pageNum: p, widthPt: unscaledVp.width, heightPt: unscaledVp.height, canvas, bgCanvas, dpr, overlayEl, spans, isBlank: false };
             state.pages.push(pageObj);
             attachPageInteractions(pageObj);
@@ -1426,7 +1718,7 @@
         const origWidthPx = Math.max(4, span.width * s);
         const origHeightPx = Math.max(6, span.height * 1.14 * s);
         const patchInfo = extractOriginalBgPatch(pageObj, origLeftPx * dpr, origTopPx * dpr, origWidthPx * dpr, origHeightPx * dpr);
-        const textHex = sampleCanvasTextHex(pageObj.canvas, origLeftPx * dpr, origTopPx * dpr, origWidthPx * dpr, origHeightPx * dpr, patchInfo.bgColor);
+        const textHex = span.origColor || span.color || sampleCanvasTextHex(pageObj.canvas, origLeftPx * dpr, origTopPx * dpr, origWidthPx * dpr, origHeightPx * dpr, patchInfo.bgColor, pageObj.bgCanvas);
         state.edits[spanId] = {
           id: span.id, pageNum: pageObj.pageNum, origText: span.text, text: span.text,
           origBbox: { x: span.x, y: span.y, width: span.width, height: span.height },
@@ -1664,7 +1956,7 @@
               state.editingTextId = null;
               setKeyboardMode(false);
               const e = state.edits[span.id];
-              if (e && !e.deleted && e.text === e.origText && e.xPt === span.x && e.yPt === span.y && e.fontFamily === span.fontFamily && e.fontSize === Math.round(span.fontSize) && e.bold === span.bold && e.italic === span.italic) {
+              if (e && !e.deleted && e.text === e.origText && e.xPt === span.x && e.yPt === span.y && e.fontFamily === span.fontFamily && e.fontSize === Math.round(span.fontSize) && e.bold === span.bold && e.italic === span.italic && !e.underline && e.color === (span.origColor || span.color || '#111827')) {
                 delete state.edits[span.id];
               }
               pushHistory();
@@ -2349,12 +2641,142 @@
         updateZoomLockUI();
         showToast(state.zoomLocked ? `Locked ${Math.round(state.scale * 100)}%` : 'Unlocked');
       });
+
+      // Toggle Editable Field Markings (Blue dashed boxes)
+      const toggleFieldsBtn = document.getElementById('toggleFieldsBtn');
+      let fieldMarksHidden = false;
+      if (toggleFieldsBtn) {
+        toggleFieldsBtn.addEventListener('click', () => {
+          fieldMarksHidden = !fieldMarksHidden;
+          document.body.classList.toggle('hide-field-marks', fieldMarksHidden);
+          toggleFieldsBtn.classList.toggle('fields-on', !fieldMarksHidden);
+          toggleFieldsBtn.classList.toggle('fields-off', fieldMarksHidden);
+          toggleFieldsBtn.innerHTML = fieldMarksHidden
+            ? '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i>'
+            : '<i data-lucide="eye" class="w-3.5 h-3.5"></i>';
+          if (window.lucide) window.lucide.createIcons();
+          showToast(fieldMarksHidden ? 'Field marks hidden' : 'Field marks visible');
+        });
+      }
+
+      // Temporary Live Theme Switcher
+      const themePickerBtn = document.getElementById('themePickerBtn');
+      const themePopover = document.getElementById('themePopover');
+      const THEME_BUTTON_META = {
+        light: { icon: 'sun', bg: '#fef3c7', border: '#fcd34d', color: '#d97706', label: 'Light' },
+        midnight: { icon: 'moon', bg: '#1e293b', border: '#38bdf8', color: '#38bdf8', label: 'Dark' },
+        ocean: { icon: 'droplet', bg: '#dbeafe', border: '#60a5fa', color: '#1d4ed8', label: 'Ocean' },
+        warm: { icon: 'flame', bg: '#ffedd5', border: '#fb923c', color: '#c2410c', label: 'Warm' },
+        royal: { icon: 'sparkles', bg: '#e0e7ff', border: '#818cf8', color: '#4338ca', label: 'Royal' },
+      };
+      function applyPreviewTheme(themeName) {
+        const key = THEME_BUTTON_META[themeName] ? themeName : 'light';
+        if (key === 'light') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', key);
+        }
+        try { localStorage.setItem('pdf_editor_preview_theme', key); } catch {}
+        if (themePickerBtn) {
+          const meta = THEME_BUTTON_META[key];
+          themePickerBtn.style.backgroundColor = meta.bg;
+          themePickerBtn.style.borderColor = meta.border;
+          themePickerBtn.style.color = meta.color;
+          themePickerBtn.title = `Theme: ${meta.label} (tap to preview)`;
+          themePickerBtn.innerHTML = `<i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>`;
+          if (window.lucide) window.lucide.createIcons();
+        }
+        document.querySelectorAll('.theme-opt').forEach((btn) => {
+          const active = btn.dataset.themePick === key;
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-blue-500', active);
+          btn.classList.toggle('bg-blue-50', active);
+        });
+      }
+      try {
+        const savedTheme = localStorage.getItem('pdf_editor_preview_theme');
+        if (savedTheme) applyPreviewTheme(savedTheme);
+        else applyPreviewTheme('light');
+      } catch {}
+      if (themePickerBtn && themePopover) {
+        themePickerBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          themePopover.classList.toggle('hidden');
+        });
+        themePopover.querySelectorAll('.theme-opt').forEach((btn) => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const picked = btn.dataset.themePick;
+            applyPreviewTheme(picked);
+            themePopover.classList.add('hidden');
+            showToast(`Theme: ${picked.charAt(0).toUpperCase() + picked.slice(1)}`);
+          });
+        });
+        document.addEventListener('click', (ev) => {
+          if (!themePopover.classList.contains('hidden') && !themePopover.contains(ev.target) && ev.target !== themePickerBtn) {
+            themePopover.classList.add('hidden');
+          }
+        });
+      }
       el.zoomInBtn.addEventListener('click', () => applyZoom(state.scale + 0.15));
       el.zoomOutBtn.addEventListener('click', () => applyZoom(state.scale - 0.15));
       el.fitWidthBtn.addEventListener('click', () => {
         if (!state.pages.length) return;
         applyZoom((el.workspaceScroll.clientWidth - 28) / state.pages[0].widthPt);
       });
+      // Prevent browser native pinch-zoom from scaling fixed UI toggles/bars on iOS/Android
+      document.addEventListener('gesturestart', (ev) => ev.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (ev) => ev.preventDefault(), { passive: false });
+      document.addEventListener('gestureend', (ev) => ev.preventDefault(), { passive: false });
+
+      // Smooth 2-finger pinch-to-zoom on PDF pages ONLY (keeps header, ribbon & bottom toggle fixed at 1x!)
+      let pinchState = null;
+      const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      el.workspaceScroll.addEventListener('touchstart', (ev) => {
+        if (ev.touches.length === 2) {
+          ev.preventDefault();
+          if (state.zoomLocked) {
+            pinchState = null;
+            return;
+          }
+          pinchState = {
+            startDist: Math.max(10, getTouchDist(ev.touches[0], ev.touches[1])),
+            startScale: state.scale,
+            targetScale: state.scale,
+          };
+          el.pagesContainer.style.transformOrigin = 'top center';
+        }
+      }, { passive: false });
+
+      el.workspaceScroll.addEventListener('touchmove', (ev) => {
+        if (ev.touches.length === 2) {
+          ev.preventDefault();
+          if (!pinchState || state.zoomLocked) return;
+          const dist = getTouchDist(ev.touches[0], ev.touches[1]);
+          const ratio = dist / pinchState.startDist;
+          const nextScale = Math.max(0.45, Math.min(3.0, pinchState.startScale * ratio));
+          pinchState.targetScale = nextScale;
+          el.pagesContainer.style.transform = `scale(${nextScale / pinchState.startScale})`;
+          el.zoomLabel.textContent = `${Math.round(nextScale * 100)}%`;
+        }
+      }, { passive: false });
+
+      const finishPinchZoom = () => {
+        if (!pinchState) return;
+        const finalScale = pinchState.targetScale;
+        const startScale = pinchState.startScale;
+        pinchState = null;
+        el.pagesContainer.style.transform = '';
+        el.pagesContainer.style.transformOrigin = '';
+        if (Math.abs(finalScale - startScale) > 0.02) {
+          applyZoom(finalScale);
+        }
+      };
+      el.workspaceScroll.addEventListener('touchend', (ev) => {
+        if (pinchState && ev.touches.length < 2) finishPinchZoom();
+      }, { passive: true });
+      el.workspaceScroll.addEventListener('touchcancel', finishPinchZoom, { passive: true });
+
       el.workspaceScroll.addEventListener('wheel', (ev) => {
         if (!ev.ctrlKey) return;
         ev.preventDefault();
