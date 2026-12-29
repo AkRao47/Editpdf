@@ -847,7 +847,34 @@
       border-radius: 12px;
       box-shadow: 0 14px 34px rgba(15, 23, 42, 0.15);
       padding: 5px;
-      z-index: 70;
+      z-index: 95;
+    }
+    .pdf-text-span.rule-field-highlight {
+      outline: 2.5px solid #10b981 !important;
+      outline-offset: 2px;
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.22) !important;
+      z-index: 32 !important;
+    }
+    .bg-action-btn {
+      min-height: 44px;
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.1;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .bg-action-btn:active { transform: scale(0.95); }
+    #bgPanel input[type="range"] {
+      height: 6px;
+      border-radius: 999px;
     }
     .dropdown-item {
       display: flex;
@@ -1465,11 +1492,24 @@
       </div>
 
       <!-- Subtle Interactive Demo Trigger -->
-      <div class="text-center mb-8 sm:mb-10">
+      <div class="text-center mb-5 sm:mb-6">
         <button id="homeSampleBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full transition cursor-pointer hover:opacity-80" style="color: var(--accent-soft-text);">
           <span>Or try an interactive sample invoice</span>
           <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
         </button>
+      </div>
+
+      <!-- Saved Smart Rules Quick Access on Front Page (visible when 1+ rules saved) -->
+      <div id="homeRulesBar" class="hidden max-w-2xl w-full mx-auto mb-6 sm:mb-8 rounded-2xl border p-3" style="background: var(--chrome-bg); border-color: var(--chrome-border);">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold">
+            <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span>Saved Smart Rules</span>
+            <span id="homeRulesCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-bold">0</span>
+          </span>
+          <span class="text-[10px] studio-muted">Upload a matching PDF to auto-fill</span>
+        </div>
+        <div id="homeRulesList" class="flex items-center gap-1.5 flex-wrap"></div>
       </div>
 
       <!-- 3 Compact Pro Feature Highlights -->
@@ -1557,7 +1597,7 @@
   <!-- Compact Icon-Only Pro Ribbon (Active tool shows name; collapsible) -->
   <nav id="toolRibbon" class="bg-white/95 backdrop-blur border-b border-slate-200/80 px-2 py-1.5 flex items-center justify-center">
     <div class="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full px-1">
-      <button id="rulesToggleBtn" class="ribbon-btn relative" type="button" title="Template Rules & Smart Form Fill (First slot — no zooming needed!)">
+      <button id="rulesToggleBtn" class="ribbon-btn relative" type="button" title="Saved Forms & Rules (Separate from editing tools — auto-matches repeat PDFs)">
         <i data-lucide="clipboard-list" class="w-4 h-4"></i>
         <span class="tool-label">Rules</span>
         <span id="rulesMatchDot" class="rules-match-dot hidden"></span>
@@ -1766,8 +1806,8 @@
         <div class="flex items-center gap-1.5 min-w-0">
           <i data-lucide="wand-sparkles" class="w-4 h-4 shrink-0" style="color: var(--accent-soft-text);"></i>
           <div class="min-w-0">
-            <div class="text-xs font-bold leading-tight">Smart Rules &amp; Form</div>
-            <div class="text-[9.5px] studio-muted leading-tight">On-device · Zero lag · No DB</div>
+            <div class="text-xs font-bold leading-tight">Saved Form Rules</div>
+            <div class="text-[9.5px] studio-muted leading-tight">Auto-matches repeat PDFs · Fill fields without zooming</div>
           </div>
         </div>
         <button id="rulesCloseBtn" type="button" class="icon-btn !w-7 !h-7" title="Close Rules sidebar">
@@ -1823,6 +1863,10 @@
           </button>
           <div class="flex items-center gap-1 min-w-0">
             <span id="ruleActiveName" class="text-[11px] font-bold truncate"></span>
+            <button id="ruleEditModeBtn" type="button" class="studio-btn-secondary h-6 px-1.5 rounded-md text-[9.5px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer" title="Add/remove fields, rename labels, or edit keywords">
+              <i data-lucide="settings-2" class="w-3 h-3"></i>
+              <span>Edit</span>
+            </button>
             <button id="ruleRenameActiveBtn" type="button" class="studio-btn-secondary w-6 h-6 rounded-md inline-flex items-center justify-center shrink-0 cursor-pointer" title="Rename this rule">
               <i data-lucide="pencil" class="w-3 h-3"></i>
             </button>
@@ -1891,34 +1935,34 @@
 
       <!-- Tab 1: Clean & Tint -->
       <div id="bgCleanPanel">
-      <!-- 1. One-Tap Meaningful Presets -->
-      <div class="grid grid-cols-3 gap-1.5 mb-2.5">
-        <button id="bgRemoveBtn" type="button" class="h-8 px-2 rounded-xl text-white text-[10.5px] font-semibold inline-flex items-center justify-center gap-1 transition cursor-pointer" style="background: var(--save-grad);" title="Make off-white scans and faint watermarks pure white">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>Whiten Scan</span>
+      <!-- 1. One-Tap Spacious Action Cards (Zero thin/awkward lines!) -->
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <button id="bgRemoveBtn" type="button" class="bg-action-btn text-white" style="background: var(--save-grad); box-shadow: 0 4px 12px -2px var(--save-shadow);" title="Make off-white scans and faint watermarks pure white">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Whiten</span>
         </button>
-        <button id="bgCompareBtn" type="button" class="h-8 px-2 rounded-xl border text-[10.5px] font-medium inline-flex items-center justify-center gap-1 transition cursor-pointer" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);" title="Hold to preview original page">
-          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+        <button id="bgCompareBtn" type="button" class="bg-action-btn border" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);" title="Hold to preview original page">
+          <i data-lucide="eye" class="w-4 h-4"></i>
           <span>Compare</span>
         </button>
-        <button id="bgRestoreBtn" type="button" class="h-8 px-2 rounded-xl border text-[10.5px] font-medium inline-flex items-center justify-center gap-1 transition cursor-pointer" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);" title="Restore original page background">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <button id="bgRestoreBtn" type="button" class="bg-action-btn border" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);" title="Restore original page background">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
           <span>Original</span>
         </button>
       </div>
 
       <!-- Removal Strength Slider & Watermark Stripper -->
-      <div class="mb-2.5 px-0.5 flex flex-col gap-2">
+      <div class="mb-3 rounded-xl border p-2.5 flex flex-col gap-2" style="background: var(--ctrl-bg); border-color: var(--ctrl-border);">
         <div>
-          <div class="flex items-center justify-between text-[10.5px] mb-1" style="color: var(--chrome-muted);">
-            <span>Clean Strength (higher = strips darker gray/tints)</span>
-            <span id="bgStrengthVal" class="font-semibold ml-1 shrink-0">Medium</span>
+          <div class="flex items-center justify-between text-[10.5px] mb-1.5" style="color: var(--chrome-muted);">
+            <span class="font-medium">Clean Strength</span>
+            <span id="bgStrengthVal" class="font-bold ml-1 shrink-0" style="color: var(--chrome-text);">Medium</span>
           </div>
-          <input id="bgStrengthRange" type="range" min="25" max="145" value="72" class="w-full h-1.5 rounded-lg cursor-pointer accent-blue-600" />
+          <input id="bgStrengthRange" type="range" min="25" max="145" value="72" class="w-full cursor-pointer accent-blue-600" />
         </div>
-        <label class="inline-flex items-center gap-1.5 text-[10.5px] font-medium cursor-pointer select-none" style="color: var(--chrome-text);">
+        <label class="inline-flex items-center gap-2 text-[10.5px] font-medium cursor-pointer select-none" style="color: var(--chrome-text);">
           <input id="bgStripImgWatermarks" type="checkbox" checked class="rounded accent-blue-600 cursor-pointer" />
-          <span>Strip transparent / multi-line watermark images</span>
+          <span>Strip transparent / watermark images</span>
         </label>
       </div>
 
@@ -1958,6 +2002,10 @@
         <button id="bgOpenPreviewBtn" type="button" class="mt-2 studio-btn-secondary w-full h-8 rounded-xl text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer">
           <i data-lucide="eye" class="w-3.5 h-3.5"></i>
           <span>Clean Preview (Hide UI)</span>
+        </button>
+        <button id="bgExtractCleanOnlyBtn" type="button" class="mt-1.5 studio-btn-secondary w-full h-8 rounded-xl text-[11px] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer" title="Strip ALL text and keep clean background only (great for making blank templates)">
+          <i data-lucide="eraser" class="w-3.5 h-3.5 text-rose-500"></i>
+          <span>Strip All Text (Clean BG Only)</span>
         </button>
       </div>
       </div>
@@ -2209,7 +2257,7 @@
 
         <div class="flex items-center h-7 rounded-lg overflow-hidden shrink-0 studio-input">
           <button id="fmtSizeDown" type="button" class="px-1.5 h-full hover:opacity-75 text-xs">−</button>
-          <input id="fmtSize" type="number" min="6" max="96" value="12" class="w-8 bg-transparent text-center outline-none text-[11.5px] font-medium" aria-label="Font size" />
+          <input id="fmtSize" type="number" min="6" max="96" step="0.5" value="12" class="w-9 bg-transparent text-center outline-none text-[11.5px] font-medium" aria-label="Font size" />
           <button id="fmtSizeUp" type="button" class="px-1.5 h-full hover:opacity-75 text-xs">+</button>
         </div>
       </div>
@@ -2879,10 +2927,18 @@
         toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 2000);
       }
 
-      // Cross-device double-tap detector (< 340ms on same item)
+      window.addEventListener('pointerup', () => {
+        if (state.pendingDoubleTapEdit) {
+          const target = state.pendingDoubleTapEdit;
+          state.pendingDoubleTapEdit = null;
+          startInlineEdit(target.kind, target.id);
+        }
+      });
+
+      // Cross-device double-tap detector (< 420ms on same item)
       function isDoubleTap(key) {
         const now = Date.now();
-        const matched = state.lastTapKey === key && (now - state.lastTapTime) < 340;
+        const matched = state.lastTapKey === key && (now - state.lastTapTime) < 420;
         if (matched) {
           state.lastTapKey = null;
           state.lastTapTime = 0;
@@ -2953,6 +3009,24 @@
       function openPortalDropdown(btn, menu) {
         const wasHidden = menu.classList.contains('hidden');
         closeDropdowns();
+        // Close overlapping floating panels so Tools/Forms/Annotate/Shapes/Image menus NEVER sit behind/under them!
+        if (state.bgPanelOpen) {
+          state.bgPanelOpen = false;
+          const bp = document.getElementById('bgPanel');
+          const bb = document.getElementById('bgToolBtn');
+          if (bp) bp.classList.add('hidden');
+          if (bb) bb.classList.remove('active');
+        }
+        if (state.qrPanelOpen) {
+          state.qrPanelOpen = false;
+          state.qrManualMode = false;
+          const qp = document.getElementById('qrPanel');
+          const qb = document.getElementById('qrToolBtn');
+          if (qp) qp.classList.add('hidden');
+          if (qb) qb.classList.remove('active');
+        }
+        const tp = document.getElementById('themePopover');
+        if (tp) tp.classList.add('hidden');
         if (!wasHidden) return;
         const r = btn.getBoundingClientRect();
         menu.classList.remove('hidden');
@@ -3276,6 +3350,51 @@
       function extractOriginalBgPatch(pageObj, xPx, yPx, wPx, hPx) {
         const { canvas, bgCanvas, dpr } = pageObj;
         const s = state.scale;
+        const bgCfg = state.pageBgSettings && state.pageBgSettings[pageObj.pageNum];
+        // If user cleaned/changed page background, NEVER diff against stale uncleaned bgCanvas!
+        // Use the clean solid target color covering the full original text bounds so zero ghost text shows!
+        if (bgCfg && (bgCfg.mode === 'remove' || bgCfg.mode === 'color')) {
+          const solidHex = bgCfg.mode === 'color' ? (bgCfg.color || '#ffffff') : '#ffffff';
+          const ptPerPx = 1 / (s * dpr);
+          const padPx = Math.max(1.5, Math.round(dpr));
+          const sx = Math.max(0, Math.floor(xPx) - padPx);
+          const sy = Math.max(0, Math.floor(yPx) - padPx);
+          const sw = Math.max(4, Math.min(canvas.width - sx, Math.ceil(wPx) + padPx * 2));
+          const sh = Math.max(4, Math.min(canvas.height - sy, Math.ceil(hPx) + padPx * 2));
+          return {
+            bgColor: solidHex,
+            bgPatchDataUrl: null,
+            coverPt: {
+              x: sx * ptPerPx,
+              yTop: sy * ptPerPx,
+              yBottom: pageObj.heightPt - (sy + sh) * ptPerPx,
+              width: sw * ptPerPx,
+              height: sh * ptPerPx,
+            },
+            isTrueOriginal: false,
+          };
+        }
+        if (bgCfg && bgCfg.mode === 'image') {
+          const cleanHex = sampleCleanPageBgHex(canvas, xPx, yPx, wPx, hPx);
+          const ptPerPx = 1 / (s * dpr);
+          const padPx = Math.max(1.5, Math.round(dpr));
+          const sx = Math.max(0, Math.floor(xPx) - padPx);
+          const sy = Math.max(0, Math.floor(yPx) - padPx);
+          const sw = Math.max(4, Math.min(canvas.width - sx, Math.ceil(wPx) + padPx * 2));
+          const sh = Math.max(4, Math.min(canvas.height - sy, Math.ceil(hPx) + padPx * 2));
+          return {
+            bgColor: cleanHex,
+            bgPatchDataUrl: null,
+            coverPt: {
+              x: sx * ptPerPx,
+              yTop: sy * ptPerPx,
+              yBottom: pageObj.heightPt - (sy + sh) * ptPerPx,
+              width: sw * ptPerPx,
+              height: sh * ptPerPx,
+            },
+            isTrueOriginal: false,
+          };
+        }
         const cleanHex = sampleCleanPageBgHex(canvas, xPx, yPx, wPx, hPx);
         const bgR = parseInt(cleanHex.slice(1, 3), 16) || 255;
         const bgG = parseInt(cleanHex.slice(3, 5), 16) || 255;
@@ -3396,16 +3515,21 @@
         } catch { return '#111827'; }
       }
 
-      function cssFontFamily(name) {
-        if (name === 'Inter') return "'Inter', Helvetica, Arial, sans-serif";
-        if (name === 'Roboto') return "'Roboto', Helvetica, Arial, sans-serif";
-        if (name === 'Open Sans') return "'Open Sans', Helvetica, Arial, sans-serif";
-        if (name === 'Montserrat') return "'Montserrat', Helvetica, Arial, sans-serif";
-        if (name === 'Times') return "'Merriweather', 'Times New Roman', Georgia, serif";
-        if (name === 'Lora') return "'Lora', Georgia, serif";
-        if (name === 'Courier') return "'JetBrains Mono', 'Courier New', monospace";
-        if (name === 'Caveat') return "'Caveat', cursive";
-        return "Helvetica, Arial, 'Inter', sans-serif";
+      function cssFontFamily(name, realPdfFont = '') {
+        let origHint = '';
+        if (realPdfFont) {
+          const cleaned = String(realPdfFont).replace(/^[A-Z]{6}\+/, '').replace(/[-,_](Bold|Italic|Oblique|Regular|Medium|Light|SemiBold|MT|PS).*$/i, '').replace(/MT$/i, '').trim();
+          if (cleaned && /^[a-zA-Z0-9\s]{2,32}$/.test(cleaned)) origHint = `'${cleaned}', `;
+        }
+        if (name === 'Inter') return `${origHint}'Inter', Helvetica, Arial, sans-serif`;
+        if (name === 'Roboto') return `${origHint}'Roboto', Helvetica, Arial, sans-serif`;
+        if (name === 'Open Sans') return `${origHint}'Open Sans', Helvetica, Arial, sans-serif`;
+        if (name === 'Montserrat') return `${origHint}'Montserrat', Helvetica, Arial, sans-serif`;
+        if (name === 'Times') return `${origHint}'Merriweather', 'Times New Roman', Georgia, serif`;
+        if (name === 'Lora') return `${origHint}'Lora', Georgia, serif`;
+        if (name === 'Courier') return `${origHint}'JetBrains Mono', 'Courier New', monospace`;
+        if (name === 'Caveat') return `${origHint}'Caveat', cursive`;
+        return `${origHint}Helvetica, Arial, 'Inter', sans-serif`;
       }
 
       async function createSamplePdfBytes() {
@@ -3580,7 +3704,7 @@
           }
           const isItalic = /italic|oblique|[-,_+]it\b|ariali|timesi|couri|\bital\b|obliq/.test(metaStr);
           const fontFamily = mapPdfFontFamily(realFontName || item.fontName, styleObj.fontFamily);
-          raw.push({ str: item.str, x: tx, y: ty, width, height: fontSize, fontSize, fontFamily, bold: isBold, italic: isItalic, rotDeg });
+          raw.push({ str: item.str, x: tx, y: ty, width, height: fontSize, fontSize, fontFamily, realFontName, bold: isBold, italic: isItalic, rotDeg });
         }
         raw.sort((p, q) => Math.abs(p.y - q.y) > 3 ? q.y - p.y : p.x - q.x);
         const merged = [];
@@ -3597,7 +3721,7 @@
             merged.push({
               id: `p${pageNum}_s${merged.length}`, pageNum, text: cur.str,
               x: cur.x, y: cur.y, width: cur.width, height: cur.height,
-              fontSize: cur.fontSize, fontFamily: cur.fontFamily, bold: cur.bold, italic: cur.italic,
+              fontSize: cur.fontSize, fontFamily: cur.fontFamily, realFontName: cur.realFontName || '', bold: cur.bold, italic: cur.italic,
               rotDeg: cur.rotDeg || 0,
               color: '#111827', origColor: '#111827',
             });
@@ -4239,7 +4363,8 @@
           id: span.id, pageNum: pageObj.pageNum, origText: span.text, text: span.text,
           origBbox: { x: span.x, y: span.y, width: span.width, height: span.height },
           coverPt: patchInfo.coverPt, rotDeg,
-          xPt: span.x, yPt: span.y, fontFamily: span.fontFamily, fontSize: Math.round(span.fontSize),
+          xPt: span.x, yPt: span.y, fontFamily: span.fontFamily, realFontName: span.realFontName || '',
+          fontSize: Math.round(span.fontSize * 10) / 10,
           bold: span.bold, italic: span.italic, underline: false, color: textHex,
           bgMode: 'seamless', bgColor: patchInfo.bgColor, bgPatchDataUrl: patchInfo.bgPatchDataUrl, deleted: false,
         };
@@ -4544,7 +4669,7 @@
           node.style.minWidth = `${origWidthPx}px`;
           node.style.minHeight = `${Math.max(6, activeFontSize * 0.96 * s)}px`;
           node.style.fontSize = `${activeFontSize * s}px`;
-          node.style.fontFamily = cssFontFamily(isModified ? edit.fontFamily : span.fontFamily);
+          node.style.fontFamily = cssFontFamily(isModified ? edit.fontFamily : span.fontFamily, span.realFontName || '');
           node.style.fontWeight = (isModified ? edit.bold : span.bold) ? '700' : '400';
           node.style.fontStyle = (isModified ? edit.italic : span.italic) ? 'italic' : 'normal';
           node.style.textDecoration = (isModified && edit.underline) ? 'underline' : 'none';
@@ -4578,6 +4703,11 @@
               if (e) e.text = textEl.textContent;
             });
             textEl.addEventListener('blur', () => {
+              // Prevent synthetic blur right after double-tap opens keyboard on mobile/desktop!
+              if (state.editStartedAt && Date.now() - state.editStartedAt < 260) {
+                try { textEl.focus({ preventScroll: true }); } catch {}
+                return;
+              }
               state.editingTextId = null;
               setKeyboardMode(false);
               const e = state.edits[span.id];
@@ -4602,7 +4732,14 @@
 
           node.appendChild(textEl);
 
-          // Single-tap selects & shows toolbar; DOUBLE-TAP immediately opens keyboard (no need to tap Edit!)
+          // Cross-device bulletproof double-tap: track on pointerdown, trigger on window pointerup (never killed by DOM re-render!)
+          node.addEventListener('dblclick', (ev) => {
+            if (state.tool !== 'text' || ev.target.closest('.canva-move-handle')) return;
+            ev.stopPropagation();
+            ev.preventDefault();
+            state.activePdfPicId = null;
+            startInlineEdit('span', span.id);
+          });
           node.addEventListener('pointerdown', (ev) => {
             if (state.tool === 'link') {
               ev.stopPropagation();
@@ -4623,18 +4760,14 @@
             if (ev.target.closest('.canva-move-handle')) return;
             if (isEditingNow) { ev.stopPropagation(); return; }
 
-            const tappedTwice = isDoubleTap(`span:${span.id}`);
-            if (tappedTwice) {
+            if (isDoubleTap(`span:${span.id}`)) {
               ev.stopPropagation();
-              ev.preventDefault();
               state.activePdfPicId = null;
-              state.selected = { kind: 'span', id: span.id };
-              startInlineEdit('span', span.id);
+              state.pendingDoubleTapEdit = { kind: 'span', id: span.id };
               return;
             }
 
             if (isSelected) {
-              // Already selected: single press allows smooth 60fps drag right on the text box!
               startSmoothDrag(ev, pageObj, 'span', span.id, node);
               return;
             }
@@ -4700,9 +4833,8 @@
               if (isEditingOv) { ev.stopPropagation(); return; }
               if (item.type === 'text' && isDoubleTap(`ov:${item.id}`)) {
                 ev.stopPropagation();
-                ev.preventDefault();
                 state.selected = { kind: 'overlay', id: item.id };
-                startInlineEdit('overlay', item.id);
+                state.pendingDoubleTapEdit = { kind: 'overlay', id: item.id };
                 return;
               }
               if (isSelected) {
@@ -4911,9 +5043,10 @@
           overlayEl.appendChild(box);
         }
 
-        // Helper to sample a same-size background patch from a PDF page canvas
+        // Helper to sample a same-size background patch from the ACTIVE (cleaned) PDF page canvas
         const captureClonePatch = (srcPageObj, xPt, yTopPt, wPt, hPt) => {
-          const srcCanvas = srcPageObj.bgCanvas || srcPageObj.canvas;
+          const hasBgEdit = state.pageBgSettings && state.pageBgSettings[srcPageObj.pageNum] && state.pageBgSettings[srcPageObj.pageNum].mode !== 'original';
+          const srcCanvas = hasBgEdit ? srcPageObj.canvas : (srcPageObj.bgCanvas || srcPageObj.canvas);
           if (!srcCanvas) return null;
           const scaleX = srcCanvas.width / Math.max(1, srcPageObj.widthPt);
           const scaleY = srcCanvas.height / Math.max(1, srcPageObj.heightPt);
@@ -6054,7 +6187,7 @@
         });
       }
 
-      // Shared helper: starts inline editing + keyboard + haptic/color feedback + mobile auto-zoom
+      // Shared helper: starts inline editing + focuses SYNCHRONOUSLY so iOS/Android keyboard ALWAYS pops up immediately!
       function startInlineEdit(kind, id) {
         if (!id) return;
         try { if (navigator.vibrate) navigator.vibrate(12); } catch {}
@@ -6070,22 +6203,25 @@
         }
         state.selected = { kind, id };
         state.editingTextId = id;
+        state.editStartedAt = Date.now();
         setKeyboardMode(true);
         rerenderAllOverlays();
+        // Focus SYNCHRONOUSLY inside user gesture (critical for iOS Safari & Android Chrome virtual keyboards!)
+        const selStr = kind === 'span' ? `[data-span-id="${id}"] .editable-input` : `[data-overlay-id="${id}"] .editable-input`;
+        const activeEl = document.querySelector(selStr);
+        if (activeEl) {
+          activeEl.contentEditable = 'true';
+          activeEl.focus({ preventScroll: true });
+          try {
+            const range = document.createRange();
+            range.selectNodeContents(activeEl);
+            range.collapse(false);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } catch {}
+        }
         requestAnimationFrame(() => {
-          const selStr = kind === 'span' ? `[data-span-id="${id}"] .editable-input` : `[data-overlay-id="${id}"] .editable-input`;
-          const activeEl = document.querySelector(selStr);
-          if (activeEl) {
-            activeEl.focus({ preventScroll: true });
-            try {
-              const range = document.createRange();
-              range.selectNodeContents(activeEl);
-              range.collapse(false);
-              const sel = window.getSelection();
-              sel.removeAllRanges();
-              sel.addRange(range);
-            } catch {}
-          }
           scrollEditingTextIntoClearView();
           setTimeout(scrollEditingTextIntoClearView, 140);
           setTimeout(scrollEditingTextIntoClearView, 340);
@@ -7062,7 +7198,7 @@
             }
           } catch {}
           const scale = 3, c = document.createElement('canvas'), ctx = c.getContext('2d');
-          const fontStr = `${opts.italic ? 'italic ' : ''}${opts.bold ? '700 ' : '400 '}${opts.size * scale}px ${cssFontFamily(opts.fontFamily)}`;
+          const fontStr = `${opts.italic ? 'italic ' : ''}${opts.bold ? '700 ' : '400 '}${opts.size * scale}px ${cssFontFamily(opts.fontFamily, opts.realFontName || '')}`;
           ctx.font = fontStr;
           const m = ctx.measureText(text);
           c.width = Math.max(4, Math.ceil(m.width + 8)); c.height = Math.max(4, Math.ceil(opts.size * 1.45 * scale));
@@ -7199,6 +7335,7 @@
         try {
           try { await ensurePlugin('pdflib'); } catch {}
           let outBytes = null;
+          let usedVectorBgClean = false;
           if (window.PDFLib && state.pdfBytes) {
             const { PDFDocument, StandardFonts } = PDFLib;
             const pdfDoc = await PDFDocument.load(state.pdfBytes.slice());
@@ -7218,13 +7355,76 @@
               Courier_R_I: await pdfDoc.embedFont(StandardFonts.CourierOblique),
               Courier_B_I: await pdfDoc.embedFont(StandardFonts.CourierBoldOblique),
             };
-            // 1. Apply removed/changed page backgrounds (or cleanly erased rotated watermarks) as page base
+            // 1. Apply removed/changed page backgrounds:
+            // - For REAL VECTOR PDFs (spans.length > 0) with solid 'remove' (white) or 'color' tint:
+            //   export TRUE crisp VECTOR background rectangle + original non-deleted images + ALL selectable vector text (NOT a flat raster image!).
+            // - For scanned PDFs (no text spans), 'image' BG, 'bgonly', or rotated watermark canvas erases:
+            //   export a clean capped-resolution PNG base.
+            const vectorCleanedPages = new Set();
+            const exportImgCache = new Map();
+            const getCachedEmbeddedImg = async (dataUrl) => {
+              if (exportImgCache.has(dataUrl)) return exportImgCache.get(dataUrl);
+              const bytes = await fetch(dataUrl).then((r) => r.arrayBuffer());
+              const emb = dataUrl.startsWith('data:image/jpeg') ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
+              exportImgCache.set(dataUrl, emb);
+              return emb;
+            };
+            const cropCanvasRegionDataUrl = (srcCanvas, pgObj, xPt, yTopPt, wPt, hPt) => {
+              const sx = Math.max(0, Math.floor((xPt / pgObj.widthPt) * srcCanvas.width));
+              const sy = Math.max(0, Math.floor((yTopPt / pgObj.heightPt) * srcCanvas.height));
+              const sw = Math.max(2, Math.min(srcCanvas.width - sx, Math.ceil((wPt / pgObj.widthPt) * srcCanvas.width)));
+              const sh = Math.max(2, Math.min(srcCanvas.height - sy, Math.ceil((hPt / pgObj.heightPt) * srcCanvas.height)));
+              const tmp = document.createElement('canvas');
+              tmp.width = sw; tmp.height = sh;
+              tmp.getContext('2d').drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+              return tmp.toDataURL('image/png');
+            };
             for (const pgObj of state.pages) {
               const bgCfg = state.pageBgSettings && state.pageBgSettings[pgObj.pageNum];
-              if ((bgCfg && bgCfg.mode !== 'original') || pgObj._hasRotWatermarkErase) {
-                const page = pdfPages[pgObj.pageNum - 1];
-                if (!page) continue;
-                const bgPngBytes = await fetch(pgObj.canvas.toDataURL('image/png')).then((r) => r.arrayBuffer());
+              const page = pdfPages[pgObj.pageNum - 1];
+              if (!page) continue;
+              const isSolidVectorClean = bgCfg && (bgCfg.mode === 'remove' || bgCfg.mode === 'color') && (pgObj.spans || []).length > 0;
+              if (isSolidVectorClean) {
+                usedVectorBgClean = true;
+                vectorCleanedPages.add(pgObj.pageNum);
+                const bgHex = bgCfg.mode === 'color' ? (bgCfg.color || '#ffffff') : '#ffffff';
+                // A) True solid vector page background
+                page.drawRectangle({ x: 0, y: 0, width: page.getWidth(), height: page.getHeight(), color: hexToPdfRgb(bgHex) });
+                // B) Keep all non-deleted embedded PDF images/logos crisp (skip deleted & watermark images)
+                for (const pic of (pgObj.pdfImages || [])) {
+                  if (state.deletedPdfImages && state.deletedPdfImages[pic.id]) continue;
+                  const srcUrl = cropCanvasRegionDataUrl(pgObj.origCanvas || pgObj.canvas, pgObj, pic.xPt, pic.yTopPt, pic.widthPt, pic.heightPt);
+                  const emb = await getCachedEmbeddedImg(srcUrl);
+                  page.drawImage(emb, { x: pic.xPt, y: page.getHeight() - pic.yTopPt - pic.heightPt, width: pic.widthPt, height: pic.heightPt });
+                }
+                // C) Re-draw ALL non-deleted original PDF spans as crisp, selectable, searchable PDF vector text!
+                for (const sp of (pgObj.spans || [])) {
+                  const ed = state.edits[sp.id];
+                  if (ed && ed.deleted) continue;
+                  if (Math.abs(sp.rotDeg || 0) > 5) continue; // skip rotated watermark text on clean background
+                  if (ed) continue; // modified edits are drawn cleanly in step 4 below
+                  const txtColor = sp.origColor || sp.color || '#111827';
+                  // Keep white text visible ONLY if it sat on a dark table header — draw dark badge fallback under white text on white BG
+                  const hex = txtColor.replace('#', '');
+                  const r = parseInt(hex.slice(0, 2), 16) || 0, g = parseInt(hex.slice(2, 4), 16) || 0, b = parseInt(hex.slice(4, 6), 16) || 0;
+                  const isNearWhite = (0.299 * r + 0.587 * g + 0.114 * b) > 220;
+                  const finalColor = (isNearWhite && bgHex.toLowerCase() === '#ffffff') ? '#1e293b' : txtColor;
+                  await drawTextSafe(pdfDoc, page, sp.text, {
+                    x: sp.x, y: sp.y, size: sp.fontSize,
+                    fontFamily: sp.fontFamily, realFontName: sp.realFontName || '',
+                    bold: sp.bold, italic: sp.italic, underline: false, color: finalColor,
+                  }, fontMap);
+                }
+              } else if ((bgCfg && bgCfg.mode !== 'original') || pgObj._hasRotWatermarkErase) {
+                // Safe capped resolution raster base for scans, custom BG images, or Strip-All-Text mode
+                const src = pgObj.canvas;
+                const maxDim = 2000;
+                const scale = Math.min(1, maxDim / Math.max(1, src.width, src.height));
+                const expCanvas = document.createElement('canvas');
+                expCanvas.width = Math.max(1, Math.round(src.width * scale));
+                expCanvas.height = Math.max(1, Math.round(src.height * scale));
+                expCanvas.getContext('2d').drawImage(src, 0, 0, expCanvas.width, expCanvas.height);
+                const bgPngBytes = await fetch(expCanvas.toDataURL('image/png')).then((r) => r.arrayBuffer());
                 const bgPng = await pdfDoc.embedPng(bgPngBytes);
                 page.drawImage(bgPng, { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() });
               }
@@ -7290,10 +7490,10 @@
               const by = cp ? cp.yBottom : (edit.origBbox.y - edit.origBbox.height * 0.16);
               const bw = cp ? cp.width : edit.origBbox.width;
               const bh = cp ? cp.height : (edit.origBbox.height * 1.02);
-              if (edit.bgPatchDataUrl) {
+              if (edit.bgPatchDataUrl && !vectorCleanedPages.has(edit.pageNum)) {
                 const patchPng = await pdfDoc.embedPng(await fetch(edit.bgPatchDataUrl).then((r) => r.arrayBuffer()));
                 page.drawImage(patchPng, { x: bx, y: by, width: bw, height: bh });
-              } else {
+              } else if (!vectorCleanedPages.has(edit.pageNum)) {
                 page.drawRectangle({ x: bx, y: by, width: bw, height: bh, color: hexToPdfRgb(edit.bgColor || '#ffffff') });
               }
               if (!edit.deleted && edit.text) {
@@ -7357,8 +7557,7 @@
                 if (item.fill && item.fill !== 'transparent') opts.color = hexToPdfRgb(item.fill);
                 page.drawEllipse(opts);
               } else if ((item.type === 'image' || item.type === 'sign') && item.dataUrl) {
-                const bytes = await fetch(item.dataUrl).then((r) => r.arrayBuffer());
-                const embedded = item.dataUrl.startsWith('data:image/jpeg') ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
+                const embedded = await getCachedEmbeddedImg(item.dataUrl);
                 page.drawImage(embedded, { x: item.xPt, y: item.yPt, width: item.widthPt, height: item.heightPt });
               } else if (item.type === 'link' && !item.isExistingPdfLink) {
                 const { PDFName, PDFString, PDFArray } = PDFLib;
@@ -7575,7 +7774,7 @@
           state.lastDownloadUrl = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
           el.downloadPdfLink.href = state.lastDownloadUrl;
           el.downloadPdfLink.download = state.lastDownloadName;
-          el.exportSummary.textContent = `${state.lastDownloadName} · ${Math.max(1, Math.round(outBytes.length / 1024))} KB`;
+          el.exportSummary.textContent = `${state.lastDownloadName} · ${Math.max(1, Math.round(outBytes.length / 1024))} KB${usedVectorBgClean ? ' · Crisp Vector' : ''}`;
           el.exportModal.classList.remove('hidden');
         } catch (err) {
           console.error(err);
@@ -7736,7 +7935,10 @@
 
       function showHomeView(visible) {
         if (!homeView) return;
-        if (visible) dismissEditorPopups();
+        if (visible) {
+          dismissEditorPopups();
+          if (typeof renderHomeRulesBar === 'function') renderHomeRulesBar();
+        }
         homeView.classList.toggle('hidden', !visible);
       }
 
@@ -7980,6 +8182,14 @@
           return Math.max(tBg, tLum, tPastel);
         };
 
+        if (cfg.mode === 'bgonly' && pageObj.bgCanvas) {
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(pageObj.bgCanvas, 0, 0, w, h);
+          ctx.restore();
+          return;
+        }
         if (cfg.mode === 'remove' || cfg.mode === 'color') {
           const [tr, tg, tb] = cfg.mode === 'color' ? hexToRgbTuple(cfg.color) : [255, 255, 255];
           for (let y = 0; y < h; y++) {
@@ -8056,8 +8266,42 @@
             state.pageBgSettings[pg.pageNum] = { ...fullCfg };
           }
           await applyPageBackgroundVisual(pg, fullCfg);
+          // Refresh ALL existing text-edit & deleted-image cover colors on this page so old patches NEVER overwrite the new background!
+          for (const picRec of Object.values(state.deletedPdfImages || {})) {
+            if (picRec.pageNum !== pg.pageNum) continue;
+            if (fullCfg.mode === 'remove') {
+              picRec.bgColor = '#ffffff';
+              picRec.patchDataUrl = null;
+            } else if (fullCfg.mode === 'color') {
+              picRec.bgColor = fullCfg.color || '#ffffff';
+              picRec.patchDataUrl = null;
+            }
+          }
+          for (const ed of Object.values(state.edits)) {
+            if (ed.pageNum !== pg.pageNum) continue;
+            if (fullCfg.mode === 'remove') {
+              ed.bgPatchDataUrl = null;
+              ed.bgColor = '#ffffff';
+            } else if (fullCfg.mode === 'color') {
+              ed.bgPatchDataUrl = null;
+              ed.bgColor = fullCfg.color || '#ffffff';
+            } else if (fullCfg.mode === 'original') {
+              const sp = (pg.spans || []).find((x) => x.id === ed.id);
+              if (sp) {
+                const s = state.scale, dpr = pg.dpr;
+                const pInfo = extractOriginalBgPatch(pg, sp.x * s * dpr, (pg.heightPt - sp.y - sp.height * 0.92) * s * dpr, Math.max(4, sp.width * s) * dpr, Math.max(6, sp.height * 1.14 * s) * dpr);
+                ed.bgColor = pInfo.bgColor;
+                ed.bgPatchDataUrl = pInfo.bgPatchDataUrl;
+                ed.coverPt = pInfo.coverPt;
+              }
+            } else {
+              ed.bgPatchDataUrl = null;
+              ed.bgColor = '#ffffff';
+            }
+          }
         }
         if (fullCfg.mode !== 'image') renderThumbnails();
+        rerenderAllOverlays();
         pushHistory();
       }
       if (bgStripImgWatermarks) {
@@ -8074,6 +8318,10 @@
         bgToolBtn.addEventListener('click', () => {
           const nextOpen = !state.bgPanelOpen;
           dismissEditorPopups({ keepBg: true });
+          // Close Rules sidebar when opening Page BG so right-side panels never stack on top of each other!
+          if (nextOpen && typeof toggleRulesSidebar === 'function' && rulesSidebar && !rulesSidebar.classList.contains('hidden')) {
+            toggleRulesSidebar(false);
+          }
           state.bgPanelOpen = nextOpen;
           bgPanel.classList.toggle('hidden', !state.bgPanelOpen);
           document.querySelectorAll('.ribbon-btn').forEach((b) => b.classList.remove('active'));
@@ -8133,6 +8381,13 @@
           const strength = bgStrengthRange ? Number(bgStrengthRange.value) : 62;
           applyBackgroundConfig({ mode: 'remove', color: '#ffffff', strength });
           showToast('Background removed');
+        });
+      }
+      const bgExtractCleanOnlyBtn = document.getElementById('bgExtractCleanOnlyBtn');
+      if (bgExtractCleanOnlyBtn) {
+        bgExtractCleanOnlyBtn.addEventListener('click', () => {
+          applyBackgroundConfig({ mode: 'bgonly' });
+          showToast('All text stripped — clean background only! (Undo anytime)');
         });
       }
       if (bgRestoreBtn) {
@@ -8837,6 +9092,9 @@
         qrToolBtn.addEventListener('click', async () => {
           const nextOpen = !state.qrPanelOpen;
           dismissEditorPopups({ keepQr: true });
+          if (nextOpen && typeof toggleRulesSidebar === 'function' && rulesSidebar && !rulesSidebar.classList.contains('hidden')) {
+            toggleRulesSidebar(false);
+          }
           state.qrPanelOpen = nextOpen;
           qrPanel.classList.toggle('hidden', !state.qrPanelOpen);
           if (state.qrPanelOpen) {
@@ -9322,7 +9580,17 @@
       const ruleTrainSaveBtn = document.getElementById('ruleTrainSaveBtn');
       const ruleSaveValuesChk = document.getElementById('ruleSaveValuesChk');
       const ruleDetectRepeatBgBtn = document.getElementById('ruleDetectRepeatBgBtn');
+      const ruleEditModeBtn = document.getElementById('ruleEditModeBtn');
       const ruleRenameActiveBtn = document.getElementById('ruleRenameActiveBtn');
+      let ruleEditMode = false;
+      if (ruleEditModeBtn) {
+        ruleEditModeBtn.addEventListener('click', () => {
+          ruleEditMode = !ruleEditMode;
+          ruleEditModeBtn.style.background = ruleEditMode ? 'var(--icon-active-bg)' : 'var(--ctrl-bg)';
+          ruleEditModeBtn.style.color = ruleEditMode ? 'var(--icon-active-fg)' : 'var(--chrome-text)';
+          if (state.activeRuleId) openRuleFillForm(state.activeRuleId);
+        });
+      }
       const ruleRepeatBgColorInput = document.getElementById('ruleRepeatBgColorInput');
       const ruleRenameModal = document.getElementById('ruleRenameModal');
       const ruleRenameInput = document.getElementById('ruleRenameInput');
@@ -9925,16 +10193,134 @@
         if (ruleActiveName) ruleActiveName.textContent = rule.name;
         ruleFillFieldsContainer.innerHTML = '';
 
+        // Full Rule CRUD Bar when Edit mode is toggled ON (edit keywords, add/remove fields, rename labels!)
+        if (ruleEditMode) {
+          const editBox = document.createElement('div');
+          editBox.className = 'rule-field-box space-y-2 border-blue-500/40';
+          editBox.innerHTML = '<div class="text-[10px] font-bold text-blue-500">Edit Rule Settings</div>';
+          const kwLbl = document.createElement('label');
+          kwLbl.className = 'block text-[9.5px] studio-muted';
+          kwLbl.textContent = 'Auto-Match Keywords (comma-separated)';
+          const kwInp = document.createElement('input');
+          kwInp.type = 'text';
+          kwInp.className = 'studio-input w-full rounded-lg px-2 py-1 text-[10.5px] mt-0.5';
+          kwInp.value = (rule.anchors || []).join(', ');
+          kwInp.addEventListener('change', () => {
+            const rules = loadRules();
+            const r = rules.find((x) => x.id === rule.id);
+            if (r) {
+              r.anchors = kwInp.value.split(',').map((s) => s.trim()).filter(Boolean);
+              saveRules(rules);
+              checkAutoMatchRules();
+              showToast('Updated match keywords');
+            }
+          });
+          kwLbl.appendChild(kwInp);
+          editBox.appendChild(kwLbl);
+
+          const addRow = document.createElement('div');
+          addRow.className = 'grid grid-cols-2 gap-1';
+          const addTextBtn = document.createElement('button');
+          addTextBtn.type = 'button';
+          addTextBtn.className = 'studio-btn-secondary h-7 rounded-lg text-[10px] font-semibold cursor-pointer';
+          addTextBtn.textContent = '+ Selected Text';
+          addTextBtn.addEventListener('click', () => {
+            if (!state.selected || state.selected.kind !== 'span') { showToast('Tap a text field on PDF first'); return; }
+            const found = findSpanWithPage(state.selected.id);
+            if (!found) return;
+            const rules = loadRules();
+            const r = rules.find((x) => x.id === rule.id);
+            if (!r) return;
+            r.fields.push({
+              id: `rf_${Date.now()}`, kind: 'text',
+              label: (found.span.text || 'Text Field').slice(0, 26),
+              pageNum: found.pageObj.pageNum, spanId: found.span.id,
+              xPt: found.span.x, yPt: found.span.y, autoFont: true,
+            });
+            saveRules(rules);
+            openRuleFillForm(rule.id);
+            showToast('Added text field to rule!');
+          });
+          const addPicBtn = document.createElement('button');
+          addPicBtn.type = 'button';
+          addPicBtn.className = 'studio-btn-secondary h-7 rounded-lg text-[10px] font-semibold cursor-pointer';
+          addPicBtn.textContent = '+ Active Photo';
+          addPicBtn.addEventListener('click', () => {
+            const pg = getCurrentVisiblePage() || state.pages[0];
+            const pic = pg && (pg.pdfImages || []).find((p) => p.id === state.activePdfPicId) || (pg && pg.pdfImages && pg.pdfImages[0]);
+            if (!pic) { showToast('Tap a photo on the PDF first'); return; }
+            const rules = loadRules();
+            const r = rules.find((x) => x.id === rule.id);
+            if (!r) return;
+            r.fields.push({
+              id: `rf_pic_${Date.now()}`, kind: 'pic',
+              label: `Picture (Page ${pic.pageNum})`,
+              pageNum: pic.pageNum, picId: pic.id,
+              xPt: pic.xPt, yTopPt: pic.yTopPt, widthPt: pic.widthPt, heightPt: pic.heightPt,
+            });
+            saveRules(rules);
+            openRuleFillForm(rule.id);
+            showToast('Added photo slot to rule!');
+          });
+          addRow.appendChild(addTextBtn);
+          addRow.appendChild(addPicBtn);
+          editBox.appendChild(addRow);
+          ruleFillFieldsContainer.appendChild(editBox);
+        }
+
         for (const field of rule.fields) {
           const box = document.createElement('div');
           box.className = 'rule-field-box flex flex-col gap-1.5';
           const lbl = document.createElement('div');
-          lbl.className = 'flex items-center justify-between text-[10.5px] font-semibold';
-          lbl.innerHTML = `<span class="truncate">${(field.label || field.kind).replace(/[<>&]/g, '')}</span><span class="studio-muted uppercase text-[9px] shrink-0 ml-1">${field.kind} · P${field.pageNum}</span>`;
+          lbl.className = 'flex items-center justify-between gap-1 text-[10.5px] font-semibold';
+          if (ruleEditMode) {
+            const nameEdit = document.createElement('input');
+            nameEdit.type = 'text';
+            nameEdit.className = 'studio-input flex-1 min-w-0 rounded px-1.5 py-0.5 text-[10.5px]';
+            nameEdit.value = field.label || field.kind;
+            nameEdit.addEventListener('change', () => {
+              const rules = loadRules();
+              const r = rules.find((x) => x.id === rule.id);
+              const rf = r && r.fields.find((x) => x.id === field.id);
+              if (rf) { rf.label = nameEdit.value.trim() || field.kind; saveRules(rules); showToast('Renamed field'); }
+            });
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'w-5 h-5 rounded bg-rose-500/15 text-rose-500 font-bold text-xs shrink-0 cursor-pointer';
+            rmBtn.title = 'Remove field from rule';
+            rmBtn.textContent = '×';
+            rmBtn.addEventListener('click', () => {
+              const rules = loadRules();
+              const r = rules.find((x) => x.id === rule.id);
+              if (r) {
+                r.fields = r.fields.filter((x) => x.id !== field.id);
+                saveRules(rules);
+                openRuleFillForm(rule.id);
+                showToast('Removed field from rule');
+              }
+            });
+            lbl.appendChild(nameEdit);
+            lbl.appendChild(rmBtn);
+          } else {
+            lbl.innerHTML = `<span class="truncate">${(field.label || field.kind).replace(/[<>&]/g, '')}</span><span class="studio-muted uppercase text-[9px] shrink-0 ml-1">${field.kind} · P${field.pageNum}</span>`;
+          }
           box.appendChild(lbl);
 
           if (field.kind === 'text') {
             const sp = findMatchingSpanForField(field);
+            const statusBadge = document.createElement('span');
+            statusBadge.className = 'text-[9px] font-bold ml-1 px-1.5 py-0.5 rounded-full transition';
+            if (!sp) {
+              statusBadge.style.background = 'rgba(245,158,11,0.18)';
+              statusBadge.style.color = '#d97706';
+              statusBadge.textContent = 'Not found';
+              lbl.appendChild(statusBadge);
+            } else {
+              statusBadge.style.background = 'transparent';
+              statusBadge.style.color = '#10b981';
+              statusBadge.textContent = '';
+              lbl.appendChild(statusBadge);
+            }
             // Always show the CURRENT PDF's live text so user can change it freely every single time!
             const curVal = sp ? (state.edits[sp.id] ? state.edits[sp.id].text : sp.text) : '';
             const inp = document.createElement('input');
@@ -9943,17 +10329,71 @@
             inp.value = curVal;
             inp.dataset.ruleFieldId = field.id;
             inp.placeholder = field.defaultValue || 'Type new value...';
+            const highlightSpanOnPdf = () => {
+              document.querySelectorAll('.rule-field-highlight').forEach((n) => n.classList.remove('rule-field-highlight'));
+              if (!sp) return;
+              const node = document.querySelector(`[data-span-id="${sp.id}"]`);
+              if (node) {
+                node.classList.add('rule-field-highlight');
+                node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            };
+            inp.addEventListener('focus', highlightSpanOnPdf);
+            inp.addEventListener('blur', () => {
+              setTimeout(() => document.querySelectorAll('.rule-field-highlight').forEach((n) => n.classList.remove('rule-field-highlight')), 200);
+            });
             let tDeb = null;
+            let statusTimer = null;
             inp.addEventListener('input', () => {
               clearTimeout(tDeb);
               tDeb = setTimeout(() => {
                 if (applyTextFieldValue(field, inp.value)) {
                   rerenderAllOverlays();
                   pushHistory();
+                  highlightSpanOnPdf();
+                  statusBadge.style.background = 'rgba(16,185,129,0.18)';
+                  statusBadge.style.color = '#10b981';
+                  statusBadge.textContent = '✓ Live';
+                  clearTimeout(statusTimer);
+                  statusTimer = setTimeout(() => { statusBadge.textContent = 'Edited'; }, 900);
+                } else {
+                  statusBadge.style.background = 'rgba(245,158,11,0.18)';
+                  statusBadge.style.color = '#d97706';
+                  statusBadge.textContent = 'Not found';
                 }
-              }, 80);
+              }, 30);
             });
             box.appendChild(inp);
+            // Optional Per-Field Default Value control (save default for THIS field only, leave others changeable!)
+            const defRow = document.createElement('div');
+            defRow.className = 'flex items-center justify-between gap-1.5 text-[9.5px]';
+            const defHint = document.createElement('span');
+            defHint.className = 'studio-muted truncate';
+            defHint.textContent = field.defaultValue ? `Default: "${field.defaultValue}"` : 'No fixed default (changeable)';
+            const defBtn = document.createElement('button');
+            defBtn.type = 'button';
+            defBtn.className = 'studio-btn-secondary h-5 px-1.5 rounded text-[9px] font-semibold shrink-0 cursor-pointer';
+            defBtn.textContent = field.defaultValue ? 'Clear Def' : '★ Set Def';
+            defBtn.addEventListener('click', () => {
+              const rules = loadRules();
+              const r = rules.find((x) => x.id === state.activeRuleId);
+              const rf = r && r.fields.find((x) => x.id === field.id);
+              if (!rf) return;
+              if (rf.defaultValue) {
+                delete rf.defaultValue;
+                delete field.defaultValue;
+                showToast('Cleared default for this field');
+              } else {
+                rf.defaultValue = inp.value;
+                field.defaultValue = inp.value;
+                showToast(`Saved default: "${inp.value}"`);
+              }
+              saveRules(rules);
+              openRuleFillForm(state.activeRuleId);
+            });
+            defRow.appendChild(defHint);
+            defRow.appendChild(defBtn);
+            box.appendChild(defRow);
           } else if (field.kind === 'repeat_bg') {
             const matches = findAllPicsByFixedSize(field.widthPt, field.heightPt, field.tolPt || 4);
             const info = document.createElement('div');
@@ -10021,6 +10461,36 @@
               } else showToast('No QR found at that slot on this PDF');
             });
             box.appendChild(inp);
+            // Optional Per-Field Default Value control (save default for THIS field only, leave others changeable!)
+            const defRow = document.createElement('div');
+            defRow.className = 'flex items-center justify-between gap-1.5 text-[9.5px]';
+            const defHint = document.createElement('span');
+            defHint.className = 'studio-muted truncate';
+            defHint.textContent = field.defaultValue ? `Default: "${field.defaultValue}"` : 'No fixed default (changeable)';
+            const defBtn = document.createElement('button');
+            defBtn.type = 'button';
+            defBtn.className = 'studio-btn-secondary h-5 px-1.5 rounded text-[9px] font-semibold shrink-0 cursor-pointer';
+            defBtn.textContent = field.defaultValue ? 'Clear Def' : '★ Set Def';
+            defBtn.addEventListener('click', () => {
+              const rules = loadRules();
+              const r = rules.find((x) => x.id === state.activeRuleId);
+              const rf = r && r.fields.find((x) => x.id === field.id);
+              if (!rf) return;
+              if (rf.defaultValue) {
+                delete rf.defaultValue;
+                delete field.defaultValue;
+                showToast('Cleared default for this field');
+              } else {
+                rf.defaultValue = inp.value;
+                field.defaultValue = inp.value;
+                showToast(`Saved default: "${inp.value}"`);
+              }
+              saveRules(rules);
+              openRuleFillForm(state.activeRuleId);
+            });
+            defRow.appendChild(defHint);
+            defRow.appendChild(defBtn);
+            box.appendChild(defRow);
             box.appendChild(applyBtn);
           }
           ruleFillFieldsContainer.appendChild(box);
@@ -10131,6 +10601,20 @@
       const toggleRulesSidebar = (forceOpen) => {
         if (!rulesSidebar) return;
         const willOpen = typeof forceOpen === 'boolean' ? forceOpen : rulesSidebar.classList.contains('hidden');
+        if (willOpen) {
+          closeDropdowns();
+          if (state.bgPanelOpen) {
+            state.bgPanelOpen = false;
+            if (bgPanel) bgPanel.classList.add('hidden');
+            if (bgToolBtn) bgToolBtn.classList.remove('active');
+          }
+          if (state.qrPanelOpen) {
+            state.qrPanelOpen = false;
+            state.qrManualMode = false;
+            if (qrPanel) qrPanel.classList.add('hidden');
+            if (qrToolBtn) qrToolBtn.classList.remove('active');
+          }
+        }
         rulesSidebar.classList.toggle('hidden', !willOpen);
         rulesSidebar.classList.toggle('flex', willOpen);
         if (rulesToggleBtn) rulesToggleBtn.classList.toggle('active', willOpen);
@@ -10217,8 +10701,33 @@
       if (bgOpenPreviewBtn) bgOpenPreviewBtn.addEventListener('click', () => toggleCleanPreview(true));
       if (exitPreviewPill) exitPreviewPill.addEventListener('click', () => toggleCleanPreview(false));
 
+      function renderHomeRulesBar() {
+        const bar = document.getElementById('homeRulesBar');
+        const listEl = document.getElementById('homeRulesList');
+        const cntEl = document.getElementById('homeRulesCount');
+        if (!bar || !listEl || !cntEl) return;
+        const rules = loadRules();
+        if (!rules.length) { bar.classList.add('hidden'); return; }
+        bar.classList.remove('hidden');
+        cntEl.textContent = String(rules.length);
+        listEl.innerHTML = '';
+        rules.slice(0, 8).forEach((r) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'studio-btn-secondary h-7 px-2.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer';
+          pill.innerHTML = `<i data-lucide="clipboard-list" class="w-3 h-3 text-emerald-500"></i><span class="truncate max-w-[160px]">${(r.name || 'Rule').replace(/[<>&]/g, '')}</span>`;
+          pill.title = `Saved rule (${r.fields.length} fields) — click to choose a matching PDF`;
+          pill.addEventListener('click', () => {
+            showToast(`Pick a PDF matching "${r.name}" to auto-open its form`);
+            el.pdfFileInput.click();
+          });
+          listEl.appendChild(pill);
+        });
+        if (window.lucide) window.lucide.createIcons();
+      }
       window.addEventListener('load', () => {
         if (window.lucide) lucide.createIcons();
+        renderHomeRulesBar();
         showHomeView(true);
       });
     })();
