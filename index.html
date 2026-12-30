@@ -687,8 +687,117 @@
       border-color: transparent !important;
       background-color: transparent !important;
     }
+    /* Interactive 3-Layer Select Bar (Text / Photos / Background) */
+    #layerSelectBar {
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      width: fit-content;
+      margin: 0 auto 10px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+    #layerSelectBar > * { pointer-events: auto; }
+    .layer-pill-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 9999px;
+      border: 1px solid var(--chrome-border);
+      background: var(--chrome-bg);
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .layer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--chrome-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+    .layer-chip .layer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: currentColor;
+      opacity: 0.35;
+      transition: all 0.14s ease;
+    }
+    .layer-chip.is-on .layer-dot { opacity: 1; }
+    .layer-chip[data-layer="text"].is-on {
+      background: rgba(37, 99, 235, 0.14);
+      color: #2563eb;
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+    .layer-chip[data-layer="photos"].is-on {
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .layer-chip[data-layer="bg"].is-on {
+      background: rgba(139, 92, 246, 0.14);
+      color: #7c3aed;
+      border-color: rgba(139, 92, 246, 0.35);
+    }
+    .layer-chip[data-layer="qr"].is-on {
+      background: rgba(245, 158, 11, 0.16);
+      color: #d97706;
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+    body.layer-off-qr .qr-highlight-box {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .layer-more-drawer {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--chrome-border);
+      background: var(--chrome-bg);
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.25);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    /* Show all 3 active layer cues clearly on PDF open */
+    body:not(.layer-off-bg):not(.clean-preview-mode) .page-wrapper {
+      outline: 1.5px dashed rgba(139, 92, 246, 0.45);
+      outline-offset: 2px;
+    }
+    body:not(.layer-off-photos):not(.clean-preview-mode) .pdf-pic-box.is-passive {
+      border: 1.5px dashed rgba(16, 185, 129, 0.55) !important;
+      background-color: rgba(16, 185, 129, 0.04) !important;
+    }
+    body.layer-off-text .pdf-text-span {
+      border-color: transparent !important;
+      background-color: transparent !important;
+      pointer-events: none !important;
+    }
+    body.layer-off-photos .pdf-pic-box {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    body.layer-off-bg .page-wrapper {
+      outline: none !important;
+    }
     /* Simple 1-Tap Clean Preview Mode (NO popup window — just hides all editing UI & field boxes in place!) */
     body.clean-preview-mode #toolRibbon,
+    body.clean-preview-mode #layerSelectBar,
     body.clean-preview-mode #thumbSidebar,
     body.clean-preview-mode #rulesSidebar,
     body.clean-preview-mode #bgPanel,
@@ -1795,6 +1904,28 @@
         </div>
       </div>
 
+      <!-- Layer Selection Bar (Text / Photos / BG / QR / Marks — all in one clean row!) -->
+      <div id="layerSelectBar" class="hidden">
+        <div class="layer-pill-row">
+          <button type="button" class="layer-chip is-on" data-layer="text" title="Toggle Text selection">
+            <span class="layer-dot"></span><span>Text</span>
+          </button>
+          <button type="button" class="layer-chip is-on" data-layer="photos" title="Toggle Photos selection">
+            <span class="layer-dot"></span><span>Photos</span>
+          </button>
+          <button type="button" class="layer-chip is-on" data-layer="bg" title="Toggle Background selection">
+            <span class="layer-dot"></span><span>BG</span>
+          </button>
+          <button type="button" class="layer-chip is-on" data-layer="qr" title="Toggle QR Code selection">
+            <span class="layer-dot"></span><span>QR</span>
+          </button>
+          <div class="w-px h-4 mx-0.5 shrink-0" style="background: var(--chrome-border);"></div>
+          <button id="layerQuickMarksBtn" type="button" class="layer-chip is-on" title="Show or hide dashed field marks">
+            <span>Marks</span>
+          </button>
+        </div>
+      </div>
+
       <div id="pagesContainer" class="mode-text flex flex-col items-center pb-16">
         <div class="py-20 text-center text-slate-400 text-xs">Loading...</div>
       </div>
@@ -1935,23 +2066,7 @@
 
       <!-- Tab 1: Clean & Tint -->
       <div id="bgCleanPanel">
-      <!-- 1. One-Tap Spacious Action Cards (Zero thin/awkward lines!) -->
-      <div class="grid grid-cols-3 gap-2 mb-3">
-        <button id="bgRemoveBtn" type="button" class="bg-action-btn text-white" style="background: var(--save-grad); box-shadow: 0 4px 12px -2px var(--save-shadow);" title="Make off-white scans and faint watermarks pure white">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Whiten</span>
-        </button>
-        <button id="bgCompareBtn" type="button" class="bg-action-btn border" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);" title="Hold to preview original page">
-          <i data-lucide="eye" class="w-4 h-4"></i>
-          <span>Compare</span>
-        </button>
-        <button id="bgRestoreBtn" type="button" class="bg-action-btn border" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);" title="Restore original page background">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          <span>Original</span>
-        </button>
-      </div>
-
-      <!-- Removal Strength Slider & Watermark Stripper -->
+      <!-- 1. Removal Strength Slider & Watermark Stripper (kept on top!) -->
       <div class="mb-3 rounded-xl border p-2.5 flex flex-col gap-2" style="background: var(--ctrl-bg); border-color: var(--ctrl-border);">
         <div>
           <div class="flex items-center justify-between text-[10.5px] mb-1.5" style="color: var(--chrome-muted);">
@@ -1964,6 +2079,22 @@
           <input id="bgStripImgWatermarks" type="checkbox" checked class="rounded accent-blue-600 cursor-pointer" />
           <span>Strip transparent / watermark images</span>
         </label>
+      </div>
+
+      <!-- 2. One-Tap Spacious Action Cards (Neutral by default until applied!) -->
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <button id="bgRemoveBtn" type="button" class="bg-action-btn border" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);" title="Remove off-white scan tint and faint watermarks">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Remove BG</span>
+        </button>
+        <button id="bgCompareBtn" type="button" class="bg-action-btn border" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);" title="Hold to preview original page">
+          <i data-lucide="eye" class="w-4 h-4"></i>
+          <span>Compare</span>
+        </button>
+        <button id="bgRestoreBtn" type="button" class="bg-action-btn border" style="background: var(--ctrl-bg); border-color: var(--ctrl-border); color: var(--chrome-text);" title="Restore original page background">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>Original</span>
+        </button>
       </div>
 
       <!-- 2. Paper Tint Color & Custom Image -->
@@ -2244,15 +2375,15 @@
 
       <div id="textFormatControls" class="flex items-center gap-1 flex-nowrap min-w-0 flex-1">
         <select id="fmtFont" class="h-7 rounded-lg px-1.5 text-[11.5px] outline-none min-w-0 flex-1 studio-input" title="Font family">
-          <option value="Helvetica">Helvetica (Sans)</option>
-          <option value="Inter">Inter (Modern)</option>
-          <option value="Roboto">Roboto</option>
-          <option value="Open Sans">Open Sans</option>
-          <option value="Montserrat">Montserrat</option>
-          <option value="Times">Times (Serif)</option>
-          <option value="Lora">Lora Serif</option>
-          <option value="Courier">Courier (Mono)</option>
-          <option value="Caveat">Handwriting</option>
+          <option value="Helvetica" style="font-family: Helvetica, Arial, sans-serif;">Helvetica (Sans)</option>
+          <option value="Inter" style="font-family: 'Inter', sans-serif;">Inter (Modern)</option>
+          <option value="Roboto" style="font-family: 'Roboto', sans-serif;">Roboto</option>
+          <option value="Open Sans" style="font-family: 'Open Sans', sans-serif;">Open Sans</option>
+          <option value="Montserrat" style="font-family: 'Montserrat', sans-serif;">Montserrat</option>
+          <option value="Times" style="font-family: 'Times New Roman', Times, serif;">Times (Serif)</option>
+          <option value="Lora" style="font-family: 'Lora', Georgia, serif;">Lora Serif</option>
+          <option value="Courier" style="font-family: 'Courier New', Courier, monospace;">Courier (Mono)</option>
+          <option value="Caveat" style="font-family: 'Caveat', cursive; font-size: 14px;">Handwriting</option>
         </select>
 
         <div class="flex items-center h-7 rounded-lg overflow-hidden shrink-0 studio-input">
@@ -2283,8 +2414,12 @@
         <input id="fmtFormOptions" type="text" placeholder="Opt1, Opt2" class="hidden h-7 flex-1 min-w-[85px] rounded-lg px-2 text-[11px] studio-input" title="Comma-separated options" />
       </div>
 
-      <button id="fmtDuplicateBtn" type="button" class="ft-btn" title="Duplicate (Ctrl+D)">
+      <button id="fmtCopyBtn" type="button" class="ft-btn" title="Copy text to clipboard">
         <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+      </button>
+
+      <button id="fmtDuplicateBtn" type="button" class="ft-btn" title="Duplicate (Ctrl+D)">
+        <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
       </button>
 
       <button id="fmtDoneBtn" type="button" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shrink-0" title="Done">
@@ -2292,34 +2427,43 @@
       </button>
     </div>
 
-    <!-- Row 2: Style (B / I / U / Align / Color / Single-tap) + Revert + Edit -->
+    <!-- Row 2: Compact primary actions + ⋮ More collapsible drawer -->
     <div id="ftRow2" class="ft-row">
       <div id="textStyleRow" class="flex items-center gap-1">
         <button id="fmtBold" type="button" class="ft-btn" title="Bold"><i data-lucide="bold" class="w-3.5 h-3.5"></i></button>
         <button id="fmtItalic" type="button" class="ft-btn" title="Italic"><i data-lucide="italic" class="w-3.5 h-3.5"></i></button>
         <button id="fmtUnderline" type="button" class="ft-btn" title="Underline"><i data-lucide="underline" class="w-3.5 h-3.5"></i></button>
-        <button id="fmtAlignBtn" type="button" class="ft-btn" title="Cycle text align (L/C/R)"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
         <label class="ft-btn !px-1 cursor-pointer" title="Text color">
           <input id="fmtColor" type="color" value="#111827" class="w-4 h-4 rounded border-0 bg-transparent cursor-pointer" />
         </label>
-        <button id="singleClickModeBtn" type="button" class="ft-btn active" title="Single-tap edit mode (off = double-tap only)">
-          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
-        </button>
       </div>
 
       <div class="flex items-center gap-1 ml-auto">
-        <button id="fmtMarkFieldBtn" type="button" class="ft-btn" title="Mark this field as editable in a Smart Rule">
-          <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+        <button id="fmtMoreBtn" type="button" class="ft-btn" title="More options">
+          <i data-lucide="more-vertical" class="w-3.5 h-3.5"></i>
         </button>
         <button id="fmtCenterBtn" type="button" class="ft-btn hidden" title="Center above keyboard">
           <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
         </button>
-        <button id="fmtRevertBtn" type="button" class="ft-btn" title="Restore original">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-        </button>
         <button id="fmtKeyboardBtn" type="button" class="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11.5px] font-medium shadow-sm transition shrink-0 cursor-pointer" title="Edit text">
           <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
           <span>Edit</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 3 (Collapsible via ⋮ More button) -->
+    <div id="ftMoreDrawer" class="hidden ft-row pt-1 border-t" style="border-color: var(--chrome-border);">
+      <div class="flex items-center gap-1 flex-wrap">
+        <button id="fmtAlignBtn" type="button" class="ft-btn" title="Cycle text align (L/C/R)"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
+        <button id="singleClickModeBtn" type="button" class="ft-btn active" title="Single-tap edit mode (off = double-tap only)">
+          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="fmtMarkFieldBtn" type="button" class="ft-btn" title="Mark this field as editable in a Smart Rule">
+          <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="fmtRevertBtn" type="button" class="ft-btn" title="Restore original">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
       </div>
     </div>
@@ -2851,6 +2995,9 @@
         addBlankPageBtn: document.getElementById('addBlankPageBtn'),
         floatingToolbar: document.getElementById('floatingToolbar'),
         fmtKeyboardBtn: document.getElementById('fmtKeyboardBtn'),
+        fmtCopyBtn: document.getElementById('fmtCopyBtn'),
+        fmtMoreBtn: document.getElementById('fmtMoreBtn'),
+        ftMoreDrawer: document.getElementById('ftMoreDrawer'),
         fmtDuplicateBtn: document.getElementById('fmtDuplicateBtn'),
         textFormatControls: document.getElementById('textFormatControls'),
         shapeFormatControls: document.getElementById('shapeFormatControls'),
@@ -4088,6 +4235,8 @@
       }
 
       async function renderAllPages(onProgress) {
+        const layerSelectBar = document.getElementById('layerSelectBar');
+        if (layerSelectBar) layerSelectBar.classList.remove('hidden');
         el.pagesContainer.innerHTML = '';
         state.pages = [];
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -6016,10 +6165,13 @@
         if (el.formFormatControls) el.formFormatControls.classList.toggle('hidden', !isForm);
         el.fmtRevertBtn.classList.toggle('hidden', !(isSpan && state.edits[state.selected.id]));
         if (el.fmtDuplicateBtn) el.fmtDuplicateBtn.classList.toggle('hidden', isSpan);
+        if (el.fmtCopyBtn) el.fmtCopyBtn.classList.toggle('hidden', !(isText || isNote || isLink));
         if (el.textStyleRow) el.textStyleRow.classList.toggle('hidden', !isText);
 
         if (isText) {
           el.fmtFont.value = obj.fontFamily || 'Helvetica';
+          const optFont = el.fmtFont.options[el.fmtFont.selectedIndex];
+          el.fmtFont.style.fontFamily = (optFont && optFont.style.fontFamily) || '';
           el.fmtSize.value = String(Math.round(obj.fontSize || 12));
           el.fmtBold.classList.toggle('active', Boolean(obj.bold));
           el.fmtItalic.classList.toggle('active', Boolean(obj.italic));
@@ -6294,6 +6446,89 @@
         showToast('Duplicated');
       }
       if (el.fmtDuplicateBtn) el.fmtDuplicateBtn.addEventListener('click', duplicateSelectedOverlay);
+      if (el.fmtCopyBtn) {
+        el.fmtCopyBtn.addEventListener('click', async () => {
+          if (!state.selected) return;
+          let txt = '';
+          if (state.selected.kind === 'span') {
+            const ed = state.edits[state.selected.id];
+            const found = findSpanWithPage(state.selected.id);
+            txt = ed ? (ed.text || '') : (found && found.span ? (found.span.text || '') : '');
+          } else {
+            const ov = state.overlays.find((o) => o.id === state.selected.id);
+            if (ov) {
+              if (ov.type === 'link') txt = ov.linkType === 'page' ? `Page ${ov.linkPage || 1}` : (ov.url || '');
+              else if (ov.type === 'note') txt = ov.noteText || '';
+              else txt = ov.text || '';
+            }
+          }
+          if (!txt) { showToast('Nothing to copy'); return; }
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(txt);
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = txt;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+            }
+            showToast(`Copied: "${txt.slice(0, 28)}${txt.length > 28 ? '…' : ''}"`);
+          } catch {
+            showToast('Copy failed');
+          }
+        });
+      }
+      if (el.fmtMoreBtn && el.ftMoreDrawer) {
+        el.fmtMoreBtn.addEventListener('click', () => {
+          const isOpen = !el.ftMoreDrawer.classList.contains('hidden');
+          el.ftMoreDrawer.classList.toggle('hidden', isOpen);
+          el.fmtMoreBtn.classList.toggle('active', !isOpen);
+        });
+      }
+
+      // === Layer Selection Bar (Text / Photos / Background / QR / Marks) ===
+      const layerState = { text: true, photos: true, bg: true, qr: true };
+      const syncLayerChips = () => {
+        document.body.classList.toggle('layer-off-text', !layerState.text);
+        document.body.classList.toggle('layer-off-photos', !layerState.photos);
+        document.body.classList.toggle('layer-off-bg', !layerState.bg);
+        document.body.classList.toggle('layer-off-qr', !layerState.qr);
+        document.querySelectorAll('#layerSelectBar .layer-chip[data-layer]').forEach((chip) => {
+          const key = chip.dataset.layer;
+          if (key && key in layerState) chip.classList.toggle('is-on', Boolean(layerState[key]));
+        });
+      };
+      document.querySelectorAll('#layerSelectBar .layer-chip[data-layer]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const key = chip.dataset.layer;
+          if (!key || !(key in layerState)) return;
+          layerState[key] = !layerState[key];
+          syncLayerChips();
+          const label = key === 'bg' ? 'Background' : key === 'photos' ? 'Photos' : key === 'qr' ? 'QR' : 'Text';
+          showToast(`${label} ${layerState[key] ? 'active' : 'unchecked (locked)'}`);
+        });
+      });
+      const layerQuickMarksBtn = document.getElementById('layerQuickMarksBtn');
+      if (layerQuickMarksBtn) {
+        layerQuickMarksBtn.addEventListener('click', () => {
+          if (typeof toggleFieldsBtn !== 'undefined' && toggleFieldsBtn) {
+            toggleFieldsBtn.click();
+            const hidden = document.body.classList.contains('hide-field-marks');
+            layerQuickMarksBtn.classList.toggle('is-on', !hidden);
+            layerQuickMarksBtn.querySelector('span').textContent = hidden ? 'Show Marks' : 'Marks';
+          }
+        });
+      }
+      if (el.fmtFont) {
+        el.fmtFont.addEventListener('change', () => {
+          const optFont = el.fmtFont.options[el.fmtFont.selectedIndex];
+          el.fmtFont.style.fontFamily = (optFont && optFont.style.fontFamily) || '';
+        });
+      }
 
       el.fmtRevertBtn.addEventListener('click', () => {
         if (!state.selected || state.selected.kind !== 'span') return;
@@ -8207,6 +8442,21 @@
         }
       }
 
+      function syncBgActionButtons(mode) {
+        if (!bgRemoveBtn) return;
+        const isWhiten = mode === 'remove';
+        if (isWhiten) {
+          bgRemoveBtn.style.background = 'var(--save-grad)';
+          bgRemoveBtn.style.color = '#ffffff';
+          bgRemoveBtn.style.borderColor = 'transparent';
+          bgRemoveBtn.style.boxShadow = '0 4px 12px -2px var(--save-shadow)';
+        } else {
+          bgRemoveBtn.style.background = 'var(--ctrl-bg)';
+          bgRemoveBtn.style.color = 'var(--chrome-text)';
+          bgRemoveBtn.style.borderColor = 'var(--ctrl-border)';
+          bgRemoveBtn.style.boxShadow = 'none';
+        }
+      }
       async function applyBackgroundConfig(cfg) {
         const stripImgWatermarks = !bgStripImgWatermarks || bgStripImgWatermarks.checked;
         const fullCfg = cfg.mode === 'original' ? cfg : { ...cfg, stripImgWatermarks };
@@ -8261,6 +8511,7 @@
           }
         }
         if (fullCfg.mode !== 'image') renderThumbnails();
+        syncBgActionButtons(fullCfg.mode);
         rerenderAllOverlays();
         pushHistory();
       }
@@ -8284,6 +8535,11 @@
           }
           state.bgPanelOpen = nextOpen;
           bgPanel.classList.toggle('hidden', !state.bgPanelOpen);
+          if (state.bgPanelOpen) {
+            const curPg = getCurrentVisiblePage() || state.pages[0];
+            const curCfg = curPg && state.pageBgSettings && state.pageBgSettings[curPg.pageNum];
+            syncBgActionButtons(curCfg ? curCfg.mode : 'original');
+          }
           document.querySelectorAll('.ribbon-btn').forEach((b) => b.classList.remove('active'));
           if (state.bgPanelOpen) bgToolBtn.classList.add('active');
           else setTool(state.tool || 'text');
@@ -9965,16 +10221,46 @@
         if (ruleTrainModal) ruleTrainModal.classList.remove('hidden');
       }
 
+      // Auto-group 2+ fields that share the exact same non-empty value (e.g. two dates, copied names, IDs)
+      function assignAutoSyncGroups(fields) {
+        const valueMap = new Map();
+        fields.forEach((f, idx) => {
+          if (f.kind !== 'text' && f.kind !== 'qr') return;
+          const v = String(f.defaultValue || f._liveValue || '').trim().toLowerCase();
+          if (!v || v.length < 2) return;
+          if (!valueMap.has(v)) valueMap.set(v, []);
+          valueMap.get(v).push(idx);
+        });
+        let gNum = 1;
+        for (const [, idxs] of valueMap.entries()) {
+          if (idxs.length >= 2) {
+            const gid = `grp_${gNum++}`;
+            idxs.forEach((i) => {
+              if (!fields[i].syncGroup) {
+                fields[i].syncGroup = gid;
+                fields[i].syncEnabled = true;
+              }
+            });
+          }
+        }
+        return fields;
+      }
+
       if (ruleTrainSaveBtn) {
         ruleTrainSaveBtn.addEventListener('click', () => {
           const name = (ruleNameInput && ruleNameInput.value.trim()) || 'Untitled Rule';
           const anchors = (ruleAnchorsInput ? ruleAnchorsInput.value : '').split(',').map((s) => s.trim()).filter(Boolean);
           const autoFont = !ruleKeepAutoFont || ruleKeepAutoFont.checked;
           const keepValues = Boolean(ruleSaveValuesChk && ruleSaveValuesChk.checked);
+          // Detect identical/copied values across 2+ fields BEFORE stripping defaultValue so they auto-link!
+          const keptCandidates = pendingTrainFields.filter((f) => !f._skip).map((f) => ({ ...f }));
+          assignAutoSyncGroups(keptCandidates);
           // Remember editable FIELD only by default — never lock in old text unless user explicitly opts in!
-          const fields = pendingTrainFields.filter((f) => !f._skip).map(({ _skip, defaultValue, ...rest }) => {
+          // (Images marked/replaced in edits keep their compressed preview + keepSameImage toggle.)
+          const fields = keptCandidates.map(({ _skip, _liveValue, defaultValue, ...rest }) => {
             const out = { ...rest, autoFont };
             if (keepValues && typeof defaultValue === 'string') out.defaultValue = defaultValue;
+            if (out.kind === 'pic' && out.defaultImage && out.keepSameImage === undefined) out.keepSameImage = true;
             return out;
           });
           if (!fields.length) { showToast('Keep at least one field'); return; }
@@ -9998,7 +10284,8 @@
             if (ruleTrainModal) ruleTrainModal.classList.add('hidden');
             renderRulesList();
             openRuleFillForm(rule.id);
-            showToast(`Saved rule "${name}" (${fields.length} fields)`);
+            const syncCnt = fields.filter((f) => f.syncGroup).length;
+            showToast(`Saved "${name}" (${fields.length} fields${syncCnt ? `, ${syncCnt} auto-linked` : ''})`);
           }
         });
       }
@@ -10307,13 +10594,31 @@
             inp.addEventListener('input', () => {
               clearTimeout(tDeb);
               tDeb = setTimeout(() => {
-                if (applyTextFieldValue(field, inp.value)) {
+                const newVal = inp.value;
+                let anyApplied = applyTextFieldValue(field, newVal);
+                // Live-sync all OTHER checked fields sharing the same syncGroup (e.g. duplicated dates/IDs!)
+                if (field.syncGroup && field.syncEnabled !== false) {
+                  const curRule = loadRules().find((r) => r.id === state.activeRuleId);
+                  const peers = (curRule ? curRule.fields : []).filter(
+                    (pf) => pf.id !== field.id && pf.syncGroup === field.syncGroup && pf.syncEnabled !== false
+                  );
+                  for (const pf of peers) {
+                    const peerInp = ruleFillFieldsContainer && ruleFillFieldsContainer.querySelector(`[data-rule-field-id="${pf.id}"]`);
+                    if (peerInp && peerInp.value !== newVal) peerInp.value = newVal;
+                    if (pf.kind === 'text') {
+                      if (applyTextFieldValue(pf, newVal)) anyApplied = true;
+                    } else if (pf.kind === 'qr') {
+                      if (applyQrFieldValue(pf, newVal)) anyApplied = true;
+                    }
+                  }
+                }
+                if (anyApplied) {
                   rerenderAllOverlays();
                   pushHistory();
                   highlightSpanOnPdf();
                   statusBadge.style.background = 'rgba(16,185,129,0.18)';
                   statusBadge.style.color = '#10b981';
-                  statusBadge.textContent = '✓ Live';
+                  statusBadge.textContent = field.syncGroup && field.syncEnabled !== false ? '✓ Synced' : '✓ Live';
                   clearTimeout(statusTimer);
                   statusTimer = setTimeout(() => { statusBadge.textContent = 'Edited'; }, 900);
                 } else {
@@ -10324,6 +10629,56 @@
               }, 30);
             });
             box.appendChild(inp);
+            // Sync Group checkbox row (auto-shown for linked duplicate values, or editable in Rule Edit mode!)
+            if (field.syncGroup || ruleEditMode) {
+              const syncRow = document.createElement('div');
+              syncRow.className = 'flex items-center justify-between gap-1.5 text-[9.5px]';
+              if (field.syncGroup) {
+                const syncLbl = document.createElement('label');
+                syncLbl.className = 'inline-flex items-center gap-1 cursor-pointer select-none font-medium text-indigo-500';
+                const syncChk = document.createElement('input');
+                syncChk.type = 'checkbox';
+                syncChk.checked = field.syncEnabled !== false;
+                syncChk.className = 'rounded accent-indigo-600 cursor-pointer';
+                syncChk.addEventListener('change', () => {
+                  const rules = loadRules();
+                  const r = rules.find((x) => x.id === state.activeRuleId);
+                  const rf = r && r.fields.find((x) => x.id === field.id);
+                  if (rf) {
+                    rf.syncEnabled = syncChk.checked;
+                    field.syncEnabled = syncChk.checked;
+                    saveRules(rules);
+                    showToast(syncChk.checked ? `Linked (${field.syncGroup}) — auto-fills together` : 'Unlinked — separate value');
+                  }
+                });
+                syncLbl.appendChild(syncChk);
+                const syncTxt = document.createElement('span');
+                syncTxt.textContent = `Sync same value (${field.syncGroup})`;
+                syncLbl.appendChild(syncTxt);
+                syncRow.appendChild(syncLbl);
+              }
+              if (ruleEditMode) {
+                const grpInp = document.createElement('input');
+                grpInp.type = 'text';
+                grpInp.className = 'studio-input w-20 rounded px-1.5 py-0.5 text-[9.5px]';
+                grpInp.placeholder = 'Link ID';
+                grpInp.value = field.syncGroup || '';
+                grpInp.title = 'Give 2+ fields the same Link ID (e.g. date) to auto-fill them together';
+                grpInp.addEventListener('change', () => {
+                  const rules = loadRules();
+                  const r = rules.find((x) => x.id === state.activeRuleId);
+                  const rf = r && r.fields.find((x) => x.id === field.id);
+                  if (!rf) return;
+                  const clean = grpInp.value.trim();
+                  if (clean) { rf.syncGroup = clean; rf.syncEnabled = true; field.syncGroup = clean; field.syncEnabled = true; }
+                  else { delete rf.syncGroup; delete field.syncGroup; }
+                  saveRules(rules);
+                  openRuleFillForm(state.activeRuleId);
+                });
+                syncRow.appendChild(grpInp);
+              }
+              box.appendChild(syncRow);
+            }
             // Optional Per-Field Default Value control (save default for THIS field only, leave others changeable!)
             const defRow = document.createElement('div');
             defRow.className = 'flex items-center justify-between gap-1.5 text-[9.5px]';
@@ -10390,12 +10745,58 @@
             row.appendChild(imgBtn); row.appendChild(colBtn); row.appendChild(rstBtn);
             box.appendChild(row);
           } else if (field.kind === 'pic') {
+            if (field.defaultImage) {
+              const prevRow = document.createElement('div');
+              prevRow.className = 'flex items-center gap-2 p-1.5 rounded-lg border';
+              prevRow.style.borderColor = 'var(--chrome-border)';
+              const thumb = document.createElement('img');
+              thumb.src = field.defaultImage;
+              thumb.className = 'w-10 h-10 object-contain rounded bg-white border shrink-0';
+              const metaCol = document.createElement('div');
+              metaCol.className = 'flex-1 min-w-0 flex flex-col gap-1';
+              const keepLbl = document.createElement('label');
+              keepLbl.className = 'inline-flex items-center gap-1.5 text-[10px] font-semibold cursor-pointer select-none text-emerald-600';
+              const keepChk = document.createElement('input');
+              keepChk.type = 'checkbox';
+              keepChk.checked = field.keepSameImage !== false;
+              keepChk.className = 'rounded accent-emerald-600 cursor-pointer';
+              keepChk.addEventListener('change', () => {
+                const rules = loadRules();
+                const r = rules.find((x) => x.id === state.activeRuleId);
+                const rf = r && r.fields.find((x) => x.id === field.id);
+                if (rf) {
+                  rf.keepSameImage = keepChk.checked;
+                  field.keepSameImage = keepChk.checked;
+                  saveRules(rules);
+                  showToast(keepChk.checked ? 'Image remembered — will reuse same image' : 'Image will not auto-apply');
+                }
+              });
+              keepLbl.appendChild(keepChk);
+              const keepTxt = document.createElement('span');
+              keepTxt.textContent = 'Keep same image';
+              keepLbl.appendChild(keepTxt);
+              const applySavedBtn = document.createElement('button');
+              applySavedBtn.type = 'button';
+              applySavedBtn.className = 'studio-btn-secondary h-6 px-2 rounded text-[9.5px] font-semibold w-fit cursor-pointer';
+              applySavedBtn.textContent = 'Apply Saved';
+              applySavedBtn.addEventListener('click', () => {
+                if (applyPicFieldDataUrl(field, field.defaultImage)) {
+                  rerenderAllOverlays(); pushHistory();
+                  showToast('Applied saved rule image!');
+                }
+              });
+              metaCol.appendChild(keepLbl);
+              metaCol.appendChild(applySavedBtn);
+              prevRow.appendChild(thumb);
+              prevRow.appendChild(metaCol);
+              box.appendChild(prevRow);
+            }
             const btnRow = document.createElement('div');
             btnRow.className = 'flex items-center gap-2';
             const pickBtn = document.createElement('button');
             pickBtn.type = 'button';
             pickBtn.className = 'studio-btn-secondary flex-1 h-8 rounded-lg text-[11px] font-medium cursor-pointer';
-            pickBtn.textContent = 'Pick Replacement Image';
+            pickBtn.textContent = field.defaultImage ? 'Change Image' : 'Pick & Remember Image';
             pickBtn.addEventListener('click', () => {
               state.rulePicTargetField = field;
               if (rulePicReplaceInput) rulePicReplaceInput.click();
@@ -10479,8 +10880,25 @@
               return;
             }
             if (applyPicFieldDataUrl(field, safeUrl)) {
+              // Remember compressed image in the saved rule so future PDFs can reuse it with 1 tap!
+              if (state.activeRuleId) {
+                const compressed = await compressRuleImage(safeUrl, 360);
+                if (compressed) {
+                  const rules = loadRules();
+                  const r = rules.find((x) => x.id === state.activeRuleId);
+                  const rf = r && r.fields.find((x) => x.id === field.id);
+                  if (rf) {
+                    rf.defaultImage = compressed;
+                    if (rf.keepSameImage === undefined) rf.keepSameImage = true;
+                    field.defaultImage = compressed;
+                    field.keepSameImage = rf.keepSameImage;
+                    saveRules(rules);
+                  }
+                }
+              }
               rerenderAllOverlays(); pushHistory();
-              showToast('Picture slot updated!');
+              if (state.activeRuleId) openRuleFillForm(state.activeRuleId);
+              showToast('Picture updated & remembered in rule!');
             }
           };
           reader.readAsDataURL(file);
@@ -10535,7 +10953,7 @@
               if (applyTextFieldValue(field, field.defaultValue)) filled++;
             } else if (field.kind === 'qr' && field.defaultValue) {
               if (applyQrFieldValue(field, field.defaultValue)) filled++;
-            } else if (field.kind === 'pic' && field.defaultImage) {
+            } else if (field.kind === 'pic' && field.defaultImage && field.keepSameImage !== false) {
               if (applyPicFieldDataUrl(field, field.defaultImage)) filled++;
             }
           }
