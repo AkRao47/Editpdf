@@ -7335,7 +7335,6 @@
         try {
           try { await ensurePlugin('pdflib'); } catch {}
           let outBytes = null;
-          let usedVectorBgClean = false;
           if (window.PDFLib && state.pdfBytes) {
             const { PDFDocument, StandardFonts } = PDFLib;
             const pdfDoc = await PDFDocument.load(state.pdfBytes.slice());
@@ -7355,12 +7354,9 @@
               Courier_R_I: await pdfDoc.embedFont(StandardFonts.CourierOblique),
               Courier_B_I: await pdfDoc.embedFont(StandardFonts.CourierBoldOblique),
             };
-            // 1. Apply removed/changed page backgrounds:
-            // - For REAL VECTOR PDFs (spans.length > 0) with solid 'remove' (white) or 'color' tint:
-            //   export TRUE crisp VECTOR background rectangle + original non-deleted images + ALL selectable vector text (NOT a flat raster image!).
-            // - For scanned PDFs (no text spans), 'image' BG, 'bgonly', or rotated watermark canvas erases:
-            //   export a clean capped-resolution PNG base.
-            const vectorCleanedPages = new Set();
+            // 1. Apply removed/changed page backgrounds (or cleanly erased rotated watermarks) as an EXACT WYSIWYG base!
+            // Never re-draw origCanvas images or re-synthesize spans over a white rect — that brought back watermarks & broke text/tables.
+            // Using pgObj.canvas directly guarantees the saved PDF matches the on-screen cleaned preview 100% pixel-for-pixel.
             const exportImgCache = new Map();
             const getCachedEmbeddedImg = async (dataUrl) => {
               if (exportImgCache.has(dataUrl)) return exportImgCache.get(dataUrl);
@@ -7369,56 +7365,13 @@
               exportImgCache.set(dataUrl, emb);
               return emb;
             };
-            const cropCanvasRegionDataUrl = (srcCanvas, pgObj, xPt, yTopPt, wPt, hPt) => {
-              const sx = Math.max(0, Math.floor((xPt / pgObj.widthPt) * srcCanvas.width));
-              const sy = Math.max(0, Math.floor((yTopPt / pgObj.heightPt) * srcCanvas.height));
-              const sw = Math.max(2, Math.min(srcCanvas.width - sx, Math.ceil((wPt / pgObj.widthPt) * srcCanvas.width)));
-              const sh = Math.max(2, Math.min(srcCanvas.height - sy, Math.ceil((hPt / pgObj.heightPt) * srcCanvas.height)));
-              const tmp = document.createElement('canvas');
-              tmp.width = sw; tmp.height = sh;
-              tmp.getContext('2d').drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
-              return tmp.toDataURL('image/png');
-            };
             for (const pgObj of state.pages) {
               const bgCfg = state.pageBgSettings && state.pageBgSettings[pgObj.pageNum];
               const page = pdfPages[pgObj.pageNum - 1];
               if (!page) continue;
-              const isSolidVectorClean = bgCfg && (bgCfg.mode === 'remove' || bgCfg.mode === 'color') && (pgObj.spans || []).length > 0;
-              if (isSolidVectorClean) {
-                usedVectorBgClean = true;
-                vectorCleanedPages.add(pgObj.pageNum);
-                const bgHex = bgCfg.mode === 'color' ? (bgCfg.color || '#ffffff') : '#ffffff';
-                // A) True solid vector page background
-                page.drawRectangle({ x: 0, y: 0, width: page.getWidth(), height: page.getHeight(), color: hexToPdfRgb(bgHex) });
-                // B) Keep all non-deleted embedded PDF images/logos crisp (skip deleted & watermark images)
-                for (const pic of (pgObj.pdfImages || [])) {
-                  if (state.deletedPdfImages && state.deletedPdfImages[pic.id]) continue;
-                  const srcUrl = cropCanvasRegionDataUrl(pgObj.origCanvas || pgObj.canvas, pgObj, pic.xPt, pic.yTopPt, pic.widthPt, pic.heightPt);
-                  const emb = await getCachedEmbeddedImg(srcUrl);
-                  page.drawImage(emb, { x: pic.xPt, y: page.getHeight() - pic.yTopPt - pic.heightPt, width: pic.widthPt, height: pic.heightPt });
-                }
-                // C) Re-draw ALL non-deleted original PDF spans as crisp, selectable, searchable PDF vector text!
-                for (const sp of (pgObj.spans || [])) {
-                  const ed = state.edits[sp.id];
-                  if (ed && ed.deleted) continue;
-                  if (Math.abs(sp.rotDeg || 0) > 5) continue; // skip rotated watermark text on clean background
-                  if (ed) continue; // modified edits are drawn cleanly in step 4 below
-                  const txtColor = sp.origColor || sp.color || '#111827';
-                  // Keep white text visible ONLY if it sat on a dark table header — draw dark badge fallback under white text on white BG
-                  const hex = txtColor.replace('#', '');
-                  const r = parseInt(hex.slice(0, 2), 16) || 0, g = parseInt(hex.slice(2, 4), 16) || 0, b = parseInt(hex.slice(4, 6), 16) || 0;
-                  const isNearWhite = (0.299 * r + 0.587 * g + 0.114 * b) > 220;
-                  const finalColor = (isNearWhite && bgHex.toLowerCase() === '#ffffff') ? '#1e293b' : txtColor;
-                  await drawTextSafe(pdfDoc, page, sp.text, {
-                    x: sp.x, y: sp.y, size: sp.fontSize,
-                    fontFamily: sp.fontFamily, realFontName: sp.realFontName || '',
-                    bold: sp.bold, italic: sp.italic, underline: false, color: finalColor,
-                  }, fontMap);
-                }
-              } else if ((bgCfg && bgCfg.mode !== 'original') || pgObj._hasRotWatermarkErase) {
-                // Safe capped resolution raster base for scans, custom BG images, or Strip-All-Text mode
+              if ((bgCfg && bgCfg.mode !== 'original') || pgObj._hasRotWatermarkErase) {
                 const src = pgObj.canvas;
-                const maxDim = 2000;
+                const maxDim = 2200;
                 const scale = Math.min(1, maxDim / Math.max(1, src.width, src.height));
                 const expCanvas = document.createElement('canvas');
                 expCanvas.width = Math.max(1, Math.round(src.width * scale));
@@ -7490,10 +7443,10 @@
               const by = cp ? cp.yBottom : (edit.origBbox.y - edit.origBbox.height * 0.16);
               const bw = cp ? cp.width : edit.origBbox.width;
               const bh = cp ? cp.height : (edit.origBbox.height * 1.02);
-              if (edit.bgPatchDataUrl && !vectorCleanedPages.has(edit.pageNum)) {
+              if (edit.bgPatchDataUrl) {
                 const patchPng = await pdfDoc.embedPng(await fetch(edit.bgPatchDataUrl).then((r) => r.arrayBuffer()));
                 page.drawImage(patchPng, { x: bx, y: by, width: bw, height: bh });
-              } else if (!vectorCleanedPages.has(edit.pageNum)) {
+              } else {
                 page.drawRectangle({ x: bx, y: by, width: bw, height: bh, color: hexToPdfRgb(edit.bgColor || '#ffffff') });
               }
               if (!edit.deleted && edit.text) {
@@ -7774,7 +7727,7 @@
           state.lastDownloadUrl = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
           el.downloadPdfLink.href = state.lastDownloadUrl;
           el.downloadPdfLink.download = state.lastDownloadName;
-          el.exportSummary.textContent = `${state.lastDownloadName} · ${Math.max(1, Math.round(outBytes.length / 1024))} KB${usedVectorBgClean ? ' · Crisp Vector' : ''}`;
+          el.exportSummary.textContent = `${state.lastDownloadName} · ${Math.max(1, Math.round(outBytes.length / 1024))} KB`;
           el.exportModal.classList.remove('hidden');
         } catch (err) {
           console.error(err);
@@ -8279,12 +8232,19 @@
           }
           for (const ed of Object.values(state.edits)) {
             if (ed.pageNum !== pg.pageNum) continue;
+            const prevRgb = ed.bgColor ? hexToRgbTuple(ed.bgColor) : [255, 255, 255];
+            const prevLum = 0.299 * prevRgb[0] + 0.587 * prevRgb[1] + 0.114 * prevRgb[2];
+            const isDarkHeaderEdit = prevLum < 115;
             if (fullCfg.mode === 'remove') {
-              ed.bgPatchDataUrl = null;
-              ed.bgColor = '#ffffff';
+              if (!isDarkHeaderEdit) {
+                ed.bgPatchDataUrl = null;
+                ed.bgColor = '#ffffff';
+              }
             } else if (fullCfg.mode === 'color') {
-              ed.bgPatchDataUrl = null;
-              ed.bgColor = fullCfg.color || '#ffffff';
+              if (!isDarkHeaderEdit) {
+                ed.bgPatchDataUrl = null;
+                ed.bgColor = fullCfg.color || '#ffffff';
+              }
             } else if (fullCfg.mode === 'original') {
               const sp = (pg.spans || []).find((x) => x.id === ed.id);
               if (sp) {
